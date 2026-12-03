@@ -1,5 +1,7 @@
 package com.chuseok22.minimail.server.mailbox;
 
+import static com.chuseok22.minimail.server.mailbox.MailboxConstant.INBOX;
+
 import com.chuseok22.minimail.server.database.TransactionManager;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -12,8 +14,6 @@ import lombok.RequiredArgsConstructor;
 /** JDBC로 구현한 메일함 저장소. */
 @RequiredArgsConstructor
 public final class JdbcMailboxRepository implements MailboxRepository {
-
-  private static final String INBOX_NAME = "INBOX";
 
   private static final String ID_COLUMN = "id";
   private static final String MEMBER_ID_COLUMN = "member_id";
@@ -30,7 +30,7 @@ public final class JdbcMailboxRepository implements MailboxRepository {
 
   @Override
   public Optional<Mailbox> findByMemberIdAndName(UUID memberId, String name) {
-    String normalizedName = INBOX_NAME.equalsIgnoreCase(name) ? INBOX_NAME : name;
+    String normalizedName = INBOX.equalsIgnoreCase(name) ? INBOX : name;
     return transactionManager.withConnection(
         connection -> {
           try (var statement = connection.prepareStatement(FIND_BY_NAME_SQL)) {
