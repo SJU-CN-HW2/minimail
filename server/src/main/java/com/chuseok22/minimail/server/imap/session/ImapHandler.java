@@ -6,6 +6,8 @@ import com.chuseok22.minimail.server.common.ServerErrorCode;
 import com.chuseok22.minimail.server.imap.ImapConstant;
 import com.chuseok22.minimail.server.imap.command.ImapCommand;
 import com.chuseok22.minimail.server.imap.command.ImapCommandParser;
+import com.chuseok22.minimail.server.member.Member;
+import com.chuseok22.minimail.server.member.MemberRepository;
 import com.chuseok22.minimail.server.network.ProtocolHandler;
 import com.chuseok22.minimail.server.network.Session;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +24,8 @@ import lombok.extern.slf4j.Slf4j;
 public class ImapHandler implements ProtocolHandler {
 
   private final ImapCommandParser imapCommandParser;
+  private final MemberRepository memberRepository;
+  private final ImapSessionContext imapSessionContext = new ImapSessionContext();
 
   /**
    * 클라이언트 접속 시 가장 먼저 호출됨
@@ -59,7 +63,8 @@ public class ImapHandler implements ProtocolHandler {
       case CAPABILITY -> capability(session, command);
       case NOOP -> noop(session, command);
       case LOGOUT -> logout(session, command);
-      // TODO: 명렁이 추가되면 case 추가하여 구현
+      case LOGIN -> login(session, command);
+      // TODO: 명령이 추가되면 case 추가하여 구현
       default -> throw new MailServerException(ServerErrorCode.IMAP_UNSUPPORTED_COMMAND);
     }
   }
@@ -67,13 +72,19 @@ public class ImapHandler implements ProtocolHandler {
   /**
    * 오류를 IMAP 응답으로 번역
    * 1. 소켓 오류 - 연결이 이미 깨졌으므로 응답하지 않고 던짐
-   * 2. 문법 오류 & 지원하지 않는 명령 - Client 잘못이므로 BAD 응답
-   * 3. 그 외 오류 - Client 에는 내부 정보 없이 NO
+   * 2. 문법 오류 & 지원하지 않는 명령 & 맞지 않는 상태 - Client 잘못이므로 BAD 응답
+   * 3. 로그인 실패 - 문법은 맞지만 처리하지 못했으므로 NO 응답
+   * 4. 그 외 오류 - Client 에는 내부 정보 없이 NO
    */
   private void respondToFailure(Session session, String tag, MailServerException exception) {
     switch (exception.getErrorCode()) {
       case TCP_CONNECTION_FAILED, TCP_CONNECTION_TIMEOUT -> throw exception;
-      case IMAP_INVALID_SYNTAX, IMAP_UNSUPPORTED_COMMAND -> sendTagged(session, tag, ImapConstant.IMAP_STATUS_BAD, exception.getMessage());
+      case IMAP_INVALID_SYNTAX, IMAP_UNSUPPORTED_COMMAND, IMAP_INVALID_STATE ->
+          sendTagged(session, tag, ImapConstant.IMAP_STATUS_BAD, exception.getMessage());
+      case IMAP_AUTHENTICATION_FAILED -> {
+        log.warn("IMAP 로그인 실패");
+        sendTagged(session, tag, ImapConstant.IMAP_STATUS_NO, exception.getMessage());
+      }
       default -> {
         GlobalExceptionHandler.handle(exception);
         sendTagged(session, tag, ImapConstant.IMAP_STATUS_NO, ServerErrorCode.INTERNAL_ERROR.getErrorMessage());
@@ -89,7 +100,7 @@ public class ImapHandler implements ProtocolHandler {
    * S: A1 OK CAPABILITY completed
    */
   private void capability(Session session, ImapCommand command) {
-    requireNoArguments(command);
+    requireArgumentCount(command, 0);
     sendUntagged(session, ImapConstant.IMAP_CAPABILITY_RESPONSE);
     sendCompleted(session, command);
   }
@@ -102,7 +113,7 @@ public class ImapHandler implements ProtocolHandler {
    * S: A2 OK NOOP completed
    */
   private void noop(Session session, ImapCommand command) {
-    requireNoArguments(command);
+    requireArgumentCount(command, 0);
     sendCompleted(session, command);
   }
 
@@ -116,17 +127,46 @@ public class ImapHandler implements ProtocolHandler {
    * 서버가 연결 종료
    */
   private void logout(Session session, ImapCommand command) {
-    requireNoArguments(command);
+    requireArgumentCount(command, 0);
     sendUntagged(session, ImapConstant.IMAP_GOODBYE);
     sendCompleted(session, command);
+    imapSessionContext.logout();
     session.close();
   }
 
   /**
-   * arguments 검증
+   * LOGIN: 사용자 address, password 로 로그인
+   * - NOT_AUTHENTICATED 상태에서만 사용가능
+   * - 로그인 성공 시 AUTHENTICATED 상태 변경
+   * - 로그인 실패 시 NO 응답
+   * C: A4 LOGIN jihoon@minimail.test jihoon
+   * S: A4 OK LOGIN completed
+   * 실패시 -> S: A4 NO IMAP 로그인에 실패했습니다
    */
-  private void requireNoArguments(ImapCommand command) {
-    if (!command.arguments().isEmpty()) {
+  private void login(Session session, ImapCommand command) {
+    // NOT_AUTHENTICATED 상태 검증
+    imapSessionContext.requireState(ImapSessionState.NOT_AUTHENTICATED);
+    // command arguments 개수 검증
+    requireArgumentCount(command, 2);
+    String address = command.arguments().getFirst();
+    String password = command.arguments().get(1);
+
+    Member member = memberRepository.findByAddress(address)
+      .filter(foundMember -> foundMember.password().equals(password))
+      .orElseThrow(() -> new MailServerException(ServerErrorCode.IMAP_AUTHENTICATION_FAILED));
+
+    // 로그인
+    imapSessionContext.authenticate(member);
+    log.info("IMAP 로그인 성공 address={}", member.address());
+    sendCompleted(session, command);
+  }
+
+  /**
+   * arguments 개수 검증 - BAD 응답
+   */
+  private void requireArgumentCount(ImapCommand command, int expectedCount) {
+    if (command.arguments().size() != expectedCount) {
+      log.warn("[IMAP]: ImapCommand arguments 개수가 일치하지 않습니다 - 요청 argument 개수: {}, 기대 argument 개수: {}", command.arguments().size(), expectedCount);
       throw new MailServerException(ServerErrorCode.IMAP_INVALID_SYNTAX);
     }
   }
