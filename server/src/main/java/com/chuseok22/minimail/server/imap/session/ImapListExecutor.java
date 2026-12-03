@@ -38,7 +38,8 @@ public class ImapListExecutor {
 
   public void execute(Session session, ImapSessionContext sessionContext, ImapCommand command) {
     // 로그인 이후 상태 검증
-    sessionContext.requireState(ImapSessionState.AUTHENTICATED, ImapSessionState.SELECTED);
+    sessionContext.requireAuthenticatedState();
+    // argument 개수 검증
     command.requireArgumentCount(2);
 
     String reference = command.arguments().getFirst();
