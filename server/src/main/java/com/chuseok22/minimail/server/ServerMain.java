@@ -4,12 +4,21 @@ import com.chuseok22.minimail.server.common.GlobalExceptionHandler;
 import com.chuseok22.minimail.server.config.ServerConfig;
 import com.chuseok22.minimail.server.database.DataSourceFactory;
 import com.chuseok22.minimail.server.database.DatabaseMigrator;
+import com.chuseok22.minimail.server.database.TransactionManager;
+import com.chuseok22.minimail.server.imap.ImapListener;
+import com.chuseok22.minimail.server.member.JdbcMemberRepository;
+import com.chuseok22.minimail.server.member.MemberRepository;
+import com.chuseok22.minimail.server.network.TcpServer;
 import com.zaxxer.hikari.HikariDataSource;
+import java.util.List;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-/** 서버 진입점. 설정, 커넥션 풀, 마이그레이션 순으로 조립한다. */
+/**
+ * 서버 진입점, 설정, 커넥션 풀, 마이그레이션, 저장소 조립
+ * 프로토콜 리스너 시작
+ */
 @Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ServerMain {
@@ -28,9 +37,25 @@ public final class ServerMain {
 
   private static void start() {
     ServerConfig config = ServerConfig.fromEnvironment();
-    try (HikariDataSource dataSource = DataSourceFactory.create(config)) {
+    HikariDataSource dataSource = DataSourceFactory.create(config);
+    try {
       DatabaseMigrator.migrate(dataSource);
-      log.info("서버 시작 준비 완료");
+      TransactionManager transactionManager = new TransactionManager(dataSource);
+      MemberRepository memberRepository = new JdbcMemberRepository(transactionManager);
+
+      // 각 프로토콜마다 리스너 호출
+      List<TcpServer> servers = List.of(
+        ImapListener.start(config, memberRepository)
+      );
+
+      Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+        servers.forEach(TcpServer::stop);
+        dataSource.close();
+      }));
+    } catch (RuntimeException exception) {
+      dataSource.close();
+      throw exception;
     }
+    log.info("서버 시작 준비 완료");
   }
 }
