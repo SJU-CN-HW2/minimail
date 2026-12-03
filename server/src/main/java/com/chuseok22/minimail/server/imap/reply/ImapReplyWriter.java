@@ -31,4 +31,20 @@ public class ImapReplyWriter {
   public static void completed(Session session, ImapCommand command) {
     tagged(session, command.tag(), ImapReplyStatus.OK, command.commandType().name() + " completed");
   }
+
+  /**
+   * LIST 응답 한 줄 전송 - 메일함 이름에는 계층이 없으므로 구분자는 NIL
+   * {@code * LIST (\Noinferiors) NIL "INBOX"}
+   */
+  public static void list(Session session, String attributes, String mailboxName) {
+    untagged(session, "LIST (" + attributes + ") " + ImapConstant.IMAP_NIL + " " + quoted(mailboxName));
+  }
+
+  /**
+   * 문자열을 IMAP quoted string 으로 만든다. 큰따옴표와 역슬래시는 앞에 역슬래시를 붙인다
+   * ex) Sent -> "Sent"
+   */
+  public static String quoted(String value) {
+    return "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
+  }
 }
