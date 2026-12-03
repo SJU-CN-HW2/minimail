@@ -37,6 +37,7 @@ public enum ServerErrorCode {
   IMAP_UNSUPPORTED_COMMAND("IMAP 에서 지원하지 않는 command 입니다"),
   IMAP_INVALID_STATE("현재 상태에서는 사용할 수 없는 IMAP 명령입니다"),
   IMAP_AUTHENTICATION_FAILED("IMAP 로그인에 실패했습니다"),
+  IMAP_UNSUPPORTED_LIST_REFERENCE("LIST 의 reference 인자는 지원하지 않습니다 (빈 문자열만 가능)"),
   ;
 
   private final String errorMessage;
