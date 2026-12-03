@@ -29,6 +29,7 @@ public class ImapHandler implements ProtocolHandler {
   private final MemberRepository memberRepository;
   private final ImapListExecutor imapListExecutor;
   private final ImapSelectExecutor imapSelectExecutor;
+  private final ImapStatusExecutor imapStatusExecutor;
   private final ImapSessionContext imapSessionContext = new ImapSessionContext();
 
   /**
@@ -70,6 +71,7 @@ public class ImapHandler implements ProtocolHandler {
       case LOGIN -> login(session, command);
       case LIST -> imapListExecutor.execute(session, imapSessionContext, command);
       case SELECT, EXAMINE -> imapSelectExecutor.execute(session, imapSessionContext, command);
+      case STATUS -> imapStatusExecutor.execute(session, imapSessionContext, command);
       // TODO: 명령이 추가되면 case 추가하여 구현
       default -> throw new MailServerException(ServerErrorCode.IMAP_UNSUPPORTED_COMMAND);
     }

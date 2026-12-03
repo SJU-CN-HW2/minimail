@@ -5,6 +5,7 @@ import com.chuseok22.minimail.server.imap.command.ImapCommandParser;
 import com.chuseok22.minimail.server.imap.session.ImapHandler;
 import com.chuseok22.minimail.server.imap.session.ImapListExecutor;
 import com.chuseok22.minimail.server.imap.session.ImapSelectExecutor;
+import com.chuseok22.minimail.server.imap.session.ImapStatusExecutor;
 import com.chuseok22.minimail.server.mail.MailRepository;
 import com.chuseok22.minimail.server.mailbox.MailboxRepository;
 import com.chuseok22.minimail.server.member.MemberRepository;
@@ -22,11 +23,12 @@ public class ImapListener {
     ImapCommandParser imapCommandParser = new ImapCommandParser();
     ImapListExecutor imapListExecutor = new ImapListExecutor(mailboxRepository);
     ImapSelectExecutor imapSelectExecutor = new ImapSelectExecutor(mailboxRepository, mailRepository);
+    ImapStatusExecutor imapStatusExecutor = new ImapStatusExecutor(mailboxRepository, mailRepository);
     TcpServer tcpServer = new TcpServer(
       ServerProtocol.IMAP.name(),
       ServerProtocol.IMAP.port(serverConfig),
       ServerProtocol.IMAP.getReadTimeoutMilliseconds(),
-      () -> new ImapHandler(imapCommandParser, memberRepository, imapListExecutor, imapSelectExecutor)
+      () -> new ImapHandler(imapCommandParser, memberRepository, imapListExecutor, imapSelectExecutor, imapStatusExecutor)
     );
     tcpServer.start();
     return tcpServer;
