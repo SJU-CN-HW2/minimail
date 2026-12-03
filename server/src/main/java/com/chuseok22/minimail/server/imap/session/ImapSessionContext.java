@@ -33,7 +33,7 @@ public class ImapSessionContext {
   public void select(Mailbox mailbox, boolean readOnly, List<Long> uids) {
     this.mailbox = mailbox;
     this.readOnly = readOnly;
-    this.uids = uids;
+    this.uids = List.copyOf(uids);
     this.imapSessionState = ImapSessionState.SELECTED;
   }
 
@@ -53,6 +53,7 @@ public class ImapSessionContext {
    * 로그아웃
    */
   public void logout() {
+    clearSelection();
     this.member = null;
     this.imapSessionState = ImapSessionState.LOGOUT;
   }
