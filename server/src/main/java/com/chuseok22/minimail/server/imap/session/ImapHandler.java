@@ -6,6 +6,8 @@ import com.chuseok22.minimail.server.common.ServerErrorCode;
 import com.chuseok22.minimail.server.imap.ImapConstant;
 import com.chuseok22.minimail.server.imap.command.ImapCommand;
 import com.chuseok22.minimail.server.imap.command.ImapCommandParser;
+import com.chuseok22.minimail.server.imap.reply.ImapReplyStatus;
+import com.chuseok22.minimail.server.imap.reply.ImapReplyWriter;
 import com.chuseok22.minimail.server.member.Member;
 import com.chuseok22.minimail.server.member.MemberRepository;
 import com.chuseok22.minimail.server.network.ProtocolHandler;
@@ -33,7 +35,7 @@ public class ImapHandler implements ProtocolHandler {
    */
   @Override
   public void onConnect(Session session) {
-    sendUntagged(session, ImapConstant.IMAP_GREETING);
+    ImapReplyWriter.untagged(session, ImapConstant.IMAP_GREETING);
   }
 
   /**
@@ -79,15 +81,14 @@ public class ImapHandler implements ProtocolHandler {
   private void respondToFailure(Session session, String tag, MailServerException exception) {
     switch (exception.getErrorCode()) {
       case TCP_CONNECTION_FAILED, TCP_CONNECTION_TIMEOUT -> throw exception;
-      case IMAP_INVALID_SYNTAX, IMAP_UNSUPPORTED_COMMAND, IMAP_INVALID_STATE ->
-          sendTagged(session, tag, ImapConstant.IMAP_STATUS_BAD, exception.getMessage());
+      case IMAP_INVALID_SYNTAX, IMAP_UNSUPPORTED_COMMAND, IMAP_INVALID_STATE -> ImapReplyWriter.tagged(session, tag, ImapReplyStatus.BAD, exception.getMessage());
       case IMAP_AUTHENTICATION_FAILED -> {
         log.warn("IMAP 로그인 실패");
-        sendTagged(session, tag, ImapConstant.IMAP_STATUS_NO, exception.getMessage());
+        ImapReplyWriter.tagged(session, tag, ImapReplyStatus.NO, exception.getMessage());
       }
       default -> {
         GlobalExceptionHandler.handle(exception);
-        sendTagged(session, tag, ImapConstant.IMAP_STATUS_NO, ServerErrorCode.INTERNAL_ERROR.getErrorMessage());
+        ImapReplyWriter.tagged(session, tag, ImapReplyStatus.NO, ServerErrorCode.INTERNAL_ERROR.getErrorMessage());
       }
     }
   }
@@ -100,9 +101,9 @@ public class ImapHandler implements ProtocolHandler {
    * S: A1 OK CAPABILITY completed
    */
   private void capability(Session session, ImapCommand command) {
-    requireArgumentCount(command, 0);
-    sendUntagged(session, ImapConstant.IMAP_CAPABILITY_RESPONSE);
-    sendCompleted(session, command);
+    command.requireArgumentCount(0);
+    ImapReplyWriter.untagged(session, ImapConstant.IMAP_CAPABILITY_RESPONSE);
+    ImapReplyWriter.completed(session, command);
   }
 
   /**
@@ -113,8 +114,8 @@ public class ImapHandler implements ProtocolHandler {
    * S: A2 OK NOOP completed
    */
   private void noop(Session session, ImapCommand command) {
-    requireArgumentCount(command, 0);
-    sendCompleted(session, command);
+    command.requireArgumentCount(0);
+    ImapReplyWriter.completed(session, command);
   }
 
   /**
@@ -127,9 +128,9 @@ public class ImapHandler implements ProtocolHandler {
    * 서버가 연결 종료
    */
   private void logout(Session session, ImapCommand command) {
-    requireArgumentCount(command, 0);
-    sendUntagged(session, ImapConstant.IMAP_GOODBYE);
-    sendCompleted(session, command);
+    command.requireArgumentCount(0);
+    ImapReplyWriter.untagged(session, ImapConstant.IMAP_GOODBYE);
+    ImapReplyWriter.completed(session, command);
     imapSessionContext.logout();
     session.close();
   }
@@ -147,7 +148,7 @@ public class ImapHandler implements ProtocolHandler {
     // NOT_AUTHENTICATED 상태 검증
     imapSessionContext.requireState(ImapSessionState.NOT_AUTHENTICATED);
     // command arguments 개수 검증
-    requireArgumentCount(command, 2);
+    command.requireArgumentCount(2);
     String address = command.arguments().getFirst();
     String password = command.arguments().get(1);
 
@@ -158,40 +159,6 @@ public class ImapHandler implements ProtocolHandler {
     // 로그인
     imapSessionContext.authenticate(member);
     log.info("IMAP 로그인 성공 address={}", member.address());
-    sendCompleted(session, command);
-  }
-
-  /**
-   * arguments 개수 검증 - BAD 응답
-   */
-  private void requireArgumentCount(ImapCommand command, int expectedCount) {
-    if (command.arguments().size() != expectedCount) {
-      log.warn("[IMAP]: ImapCommand arguments 개수가 일치하지 않습니다 - 요청 argument 개수: {}, 기대 argument 개수: {}", command.arguments().size(), expectedCount);
-      throw new MailServerException(ServerErrorCode.IMAP_INVALID_SYNTAX);
-    }
-  }
-
-  /**
-   * 명령 성공을 알리는 태그 있는 OK 응답
-   * {@code A1 OK CAPABILITY completed}
-   */
-  private void sendCompleted(Session session, ImapCommand command) {
-    sendTagged(session, command.tag(), ImapConstant.IMAP_STATUS_OK, command.commandType().name() + " completed");
-  }
-
-  /**
-   * 태그 없는 응답 전송
-   * {@code * CAPABILITY IMAP4rev1}
-   */
-  private void sendUntagged(Session session, String text) {
-    session.writeLine(ImapConstant.IMAP_UNTAGGED + " " + text);
-  }
-
-  /**
-   * 태그 있는 응답 전송
-   * {@code A1 BAD ...}
-   */
-  private void sendTagged(Session session, String tag, String status, String text) {
-    session.writeLine(tag + " " + status + " " + text);
+    ImapReplyWriter.completed(session, command);
   }
 }
