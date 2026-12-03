@@ -28,6 +28,7 @@ public class ImapHandler implements ProtocolHandler {
   private final ImapCommandParser imapCommandParser;
   private final MemberRepository memberRepository;
   private final ImapListExecutor imapListExecutor;
+  private final ImapSelectExecutor imapSelectExecutor;
   private final ImapSessionContext imapSessionContext = new ImapSessionContext();
 
   /**
@@ -68,6 +69,7 @@ public class ImapHandler implements ProtocolHandler {
       case LOGOUT -> logout(session, command);
       case LOGIN -> login(session, command);
       case LIST -> imapListExecutor.execute(session, imapSessionContext, command);
+      case SELECT, EXAMINE -> imapSelectExecutor.execute(session, imapSessionContext, command);
       // TODO: 명령이 추가되면 case 추가하여 구현
       default -> throw new MailServerException(ServerErrorCode.IMAP_UNSUPPORTED_COMMAND);
     }
@@ -88,7 +90,7 @@ public class ImapHandler implements ProtocolHandler {
         log.warn("IMAP 로그인 실패");
         ImapReplyWriter.tagged(session, tag, ImapReplyStatus.NO, exception.getMessage());
       }
-      case IMAP_UNSUPPORTED_LIST_REFERENCE -> ImapReplyWriter.tagged(session, tag, ImapReplyStatus.NO, exception.getMessage());
+      case IMAP_UNSUPPORTED_LIST_REFERENCE, MAILBOX_NOT_FOUND -> ImapReplyWriter.tagged(session, tag, ImapReplyStatus.NO, exception.getMessage());
       default -> {
         GlobalExceptionHandler.handle(exception);
         ImapReplyWriter.tagged(session, tag, ImapReplyStatus.NO, ServerErrorCode.INTERNAL_ERROR.getErrorMessage());

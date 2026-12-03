@@ -6,6 +6,8 @@ import com.chuseok22.minimail.server.database.DataSourceFactory;
 import com.chuseok22.minimail.server.database.DatabaseMigrator;
 import com.chuseok22.minimail.server.database.TransactionManager;
 import com.chuseok22.minimail.server.imap.ImapListener;
+import com.chuseok22.minimail.server.mail.JdbcMailRepository;
+import com.chuseok22.minimail.server.mail.MailRepository;
 import com.chuseok22.minimail.server.mailbox.JdbcMailboxRepository;
 import com.chuseok22.minimail.server.mailbox.MailboxRepository;
 import com.chuseok22.minimail.server.member.JdbcMemberRepository;
@@ -44,11 +46,12 @@ public final class ServerMain {
       DatabaseMigrator.migrate(dataSource);
       TransactionManager transactionManager = new TransactionManager(dataSource);
       MemberRepository memberRepository = new JdbcMemberRepository(transactionManager);
+      MailRepository mailRepository = new JdbcMailRepository(transactionManager);
       MailboxRepository mailboxRepository = new JdbcMailboxRepository(transactionManager);
 
       // 각 프로토콜마다 리스너 호출
       List<TcpServer> servers = List.of(
-        ImapListener.start(config, memberRepository, mailboxRepository)
+        ImapListener.start(config, memberRepository, mailRepository, mailboxRepository)
       );
 
       Runtime.getRuntime().addShutdownHook(new Thread(() -> {
