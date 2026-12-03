@@ -3,6 +3,8 @@ package com.chuseok22.minimail.server.imap;
 import com.chuseok22.minimail.server.config.ServerConfig;
 import com.chuseok22.minimail.server.imap.command.ImapCommandParser;
 import com.chuseok22.minimail.server.imap.session.ImapHandler;
+import com.chuseok22.minimail.server.imap.session.ImapListExecutor;
+import com.chuseok22.minimail.server.mailbox.MailboxRepository;
 import com.chuseok22.minimail.server.member.MemberRepository;
 import com.chuseok22.minimail.server.network.ServerProtocol;
 import com.chuseok22.minimail.server.network.TcpServer;
@@ -14,13 +16,14 @@ import lombok.experimental.UtilityClass;
 @UtilityClass
 public class ImapListener {
 
-  public TcpServer start(ServerConfig serverConfig, MemberRepository memberRepository) {
+  public TcpServer start(ServerConfig serverConfig, MemberRepository memberRepository, MailboxRepository mailboxRepository) {
     ImapCommandParser imapCommandParser = new ImapCommandParser();
+    ImapListExecutor imapListExecutor = new ImapListExecutor(mailboxRepository);
     TcpServer tcpServer = new TcpServer(
       ServerProtocol.IMAP.name(),
       ServerProtocol.IMAP.port(serverConfig),
       ServerProtocol.IMAP.getReadTimeoutMilliseconds(),
-      () -> new ImapHandler(imapCommandParser, memberRepository)
+      () -> new ImapHandler(imapCommandParser, memberRepository, imapListExecutor)
     );
     tcpServer.start();
     return tcpServer;
