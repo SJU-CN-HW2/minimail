@@ -1,4 +1,4 @@
-package com.chuseok22.minimail.server.imap.session;
+package com.chuseok22.minimail.server.imap.executor;
 
 import com.chuseok22.minimail.server.common.MailServerException;
 import com.chuseok22.minimail.server.common.ServerErrorCode;
@@ -6,6 +6,7 @@ import com.chuseok22.minimail.server.imap.ImapConstant;
 import com.chuseok22.minimail.server.imap.command.ImapCommand;
 import com.chuseok22.minimail.server.imap.command.ImapCommandType;
 import com.chuseok22.minimail.server.imap.reply.ImapReplyWriter;
+import com.chuseok22.minimail.server.imap.session.ImapSessionContext;
 import com.chuseok22.minimail.server.mail.Mail;
 import com.chuseok22.minimail.server.mail.MailRepository;
 import com.chuseok22.minimail.server.mailbox.Mailbox;
