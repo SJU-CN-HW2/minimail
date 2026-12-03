@@ -65,6 +65,14 @@ public class ImapReplyWriter {
   }
 
   /**
+   * STATUS 응답 전송 - 요청한 항목별 값
+   * {@code * STATUS "INBOX" (MESSAGES 3 UIDNEXT 4)}
+   */
+  public void status(Session session, String mailboxName, String statusValues) {
+    untagged(session, "STATUS " + quoted(mailboxName) + " (" + statusValues + ")");
+  }
+
+  /**
    * LIST 응답 한 줄 전송 - 메일함 이름에는 계층이 없으므로 구분자는 NIL
    * {@code * LIST (\Noinferiors) NIL "INBOX"}
    */
