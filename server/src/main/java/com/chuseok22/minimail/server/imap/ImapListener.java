@@ -2,10 +2,9 @@ package com.chuseok22.minimail.server.imap;
 
 import com.chuseok22.minimail.server.config.ServerConfig;
 import com.chuseok22.minimail.server.imap.command.ImapCommandParser;
-import com.chuseok22.minimail.server.imap.session.ImapHandler;
-import com.chuseok22.minimail.server.imap.session.ImapListExecutor;
-import com.chuseok22.minimail.server.imap.session.ImapSelectExecutor;
-import com.chuseok22.minimail.server.imap.session.ImapStatusExecutor;
+import com.chuseok22.minimail.server.imap.executor.ImapListExecutor;
+import com.chuseok22.minimail.server.imap.executor.ImapSelectExecutor;
+import com.chuseok22.minimail.server.imap.executor.ImapStatusExecutor;
 import com.chuseok22.minimail.server.mail.MailRepository;
 import com.chuseok22.minimail.server.mailbox.MailboxRepository;
 import com.chuseok22.minimail.server.member.MemberRepository;
