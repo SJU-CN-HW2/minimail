@@ -1,8 +1,11 @@
-package com.chuseok22.minimail.server.imap;
+package com.chuseok22.minimail.server.imap.session;
 
 import com.chuseok22.minimail.server.common.GlobalExceptionHandler;
 import com.chuseok22.minimail.server.common.MailServerException;
 import com.chuseok22.minimail.server.common.ServerErrorCode;
+import com.chuseok22.minimail.server.imap.ImapConstant;
+import com.chuseok22.minimail.server.imap.command.ImapCommand;
+import com.chuseok22.minimail.server.imap.command.ImapCommandParser;
 import com.chuseok22.minimail.server.network.ProtocolHandler;
 import com.chuseok22.minimail.server.network.Session;
 import lombok.RequiredArgsConstructor;

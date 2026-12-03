@@ -1,4 +1,4 @@
-package com.chuseok22.minimail.server.imap;
+package com.chuseok22.minimail.server.imap.command;
 
 import com.chuseok22.minimail.server.common.MailServerException;
 import com.chuseok22.minimail.server.common.ServerErrorCode;
