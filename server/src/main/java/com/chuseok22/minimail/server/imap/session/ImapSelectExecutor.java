@@ -20,7 +20,7 @@ import lombok.RequiredArgsConstructor;
  * - 로그인 이후 사용가능 (AUTHENTICATED / SELECTED)
  * - 인자는 메일함 이름 한 개
  * C: A1 SELECT INBOX
- * S: * FLAGS (\SEEN \DELETED)
+ * S: * FLAGS (\Seen \Deleted)
  * S: * 3 EXISTS
  * S: * 0 RECENT
  * S: * OK [UNSEEN 2] First unseen message

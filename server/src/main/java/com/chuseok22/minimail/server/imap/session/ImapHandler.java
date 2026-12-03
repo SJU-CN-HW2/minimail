@@ -79,7 +79,7 @@ public class ImapHandler implements ProtocolHandler {
    * 오류를 IMAP 응답으로 번역
    * 1. 소켓 오류 - 연결이 이미 깨졌으므로 응답하지 않고 던짐
    * 2. 문법 오류 & 지원하지 않는 명령 & 맞지 않는 상태 - Client 잘못이므로 BAD 응답
-   * 3. 로그인 실패 - 문법은 맞지만 처리하지 못했으므로 NO 응답
+   * 3. 로그인 실패 & 지원하지 않는 LIST reference & 없는 메일함 - 문법은 맞지만 처리하지 못했으므로 NO 응답
    * 4. 그 외 오류 - Client 에는 내부 정보 없이 NO
    */
   private void respondToFailure(Session session, String tag, MailServerException exception) {
