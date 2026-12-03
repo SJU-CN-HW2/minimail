@@ -15,6 +15,18 @@ public class ImapConstant {
   public static final String IMAP_ATTRIBUTE_NOINFERIORS = "\\Noinferiors";
   public static final String IMAP_ATTRIBUTE_NOSELECT = "\\Noselect";
 
+  // SELECT·EXAMINE 응답 - 이 서버가 지원하는 플래그, 클라이언트가 영구 변경할 수 있는 플래그
+  public static final String IMAP_FLAGS_RESPONSE = "FLAGS (\\Seen \\Deleted)";
+  public static final String IMAP_PERMANENT_FLAGS_READ_WRITE = "(\\Seen \\Deleted)";
+  public static final String IMAP_PERMANENT_FLAGS_READ_ONLY = "()";
+
+  // 태그 있는 OK 응답 앞에 붙이는 응답 코드 - 메일함을 읽기·쓰기 / 읽기 전용으로 열었음
+  public static final String IMAP_CODE_READ_WRITE = "READ-WRITE";
+  public static final String IMAP_CODE_READ_ONLY = "READ-ONLY";
+
+  // \Recent 상태를 저장하지 않으므로 RECENT 는 항상 0 TODO: \Recent 구현 이슈에서 변경
+  public static final int IMAP_RECENT_COUNT = 0;
+
   // 접속 직후 인사말 본문 - 서버 준비완료, 아직 로그인 전
   public static final String IMAP_GREETING = "OK IMAP4rev1 minimail ready";
   // CAPABILITY 응답 본문 - 확장 기능 없이 IMAP4rev1 만 지원 TODO: 추후 확장 기능 추가

@@ -12,7 +12,7 @@ public class ImapReplyWriter {
    * 태그 없는 응답 전송 - 서버가 알려주는 정보
    * {@code * CAPABILITY IMAP4rev1}
    */
-  public static void untagged(Session session, String text) {
+  public void untagged(Session session, String text) {
     session.writeLine(ImapConstant.IMAP_UNTAGGED + " " + text);
   }
 
@@ -20,7 +20,7 @@ public class ImapReplyWriter {
    * 태그 있는 응답 전송 - 그 태그 명령의 최종 결과
    * {@code A1 BAD ...}
    */
-  public static void tagged(Session session, String tag, ImapReplyStatus status, String text) {
+  public void tagged(Session session, String tag, ImapReplyStatus status, String text) {
     session.writeLine(tag + " " + status.name() + " " + text);
   }
 
@@ -28,15 +28,47 @@ public class ImapReplyWriter {
    * 명령 성공을 알리는 태그 있는 OK 응답
    * {@code A1 OK LIST completed}
    */
-  public static void completed(Session session, ImapCommand command) {
+  public void completed(Session session, ImapCommand command) {
     tagged(session, command.tag(), ImapReplyStatus.OK, command.commandType().name() + " completed");
+  }
+
+  /**
+   * 명령 성공을 알리는 태그 있는 OK 응답에 응답 코드를 붙여 전송
+   * {@code A1 OK [READ-WRITE] SELECT completed}
+   */
+  public void completed(Session session, ImapCommand command, String responseCode) {
+    tagged(session, command.tag(), ImapReplyStatus.OK, "[" + responseCode + "] " + command.commandType().name() + " completed");
+  }
+
+  /**
+   * 메일함의 메시지 수 응답 전송
+   * {@code * 3 EXISTS}
+   */
+  public void exists(Session session, int count) {
+    untagged(session, count + " EXISTS");
+  }
+
+  /**
+   * 메일함의 \Recent 메시지 수 응답 전송
+   * {@code * 0 RECENT}
+   */
+  public void recent(Session session, int count) {
+    untagged(session, count + " RECENT");
+  }
+
+  /**
+   * 응답 코드가 붙은 태그 없는 OK 응답 전송
+   * {@code * OK [UIDNEXT 4] Predicted next UID}
+   */
+  public void okWithCode(Session session, String responseCode, String text) {
+    untagged(session, "OK [" + responseCode + "] " + text);
   }
 
   /**
    * LIST 응답 한 줄 전송 - 메일함 이름에는 계층이 없으므로 구분자는 NIL
    * {@code * LIST (\Noinferiors) NIL "INBOX"}
    */
-  public static void list(Session session, String attributes, String mailboxName) {
+  public void list(Session session, String attributes, String mailboxName) {
     untagged(session, "LIST (" + attributes + ") " + ImapConstant.IMAP_NIL + " " + quoted(mailboxName));
   }
 
@@ -44,7 +76,7 @@ public class ImapReplyWriter {
    * 문자열을 IMAP quoted string 으로 만든다. 큰따옴표와 역슬래시는 앞에 역슬래시를 붙인다
    * ex) Sent -> "Sent"
    */
-  public static String quoted(String value) {
+  public String quoted(String value) {
     return "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
   }
 }
