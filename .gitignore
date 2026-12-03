@@ -39,3 +39,7 @@ Thumbs.db
 .gradle/
 /build/
 /*/build/
+
+# Test code (not tracked)
+/server/src/test/
+/client/src/test/
