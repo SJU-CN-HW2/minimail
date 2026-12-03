@@ -168,7 +168,7 @@ public final class ImapCommandParser {
   /**
    * 줄 맨 앞의 Tag 추출
    * 올바른 Tag 가 없으면 * 응답
-   * ex) "A001 NOOP" -> AOO1 / "A@1 NOOP" -> *
+   * ex) "A001 NOOP" -> A001 / "A@1 NOOP" -> *
    */
   public String extractTag(String line) {
     if (StringUtils.isNullOrBlank(line)) {
