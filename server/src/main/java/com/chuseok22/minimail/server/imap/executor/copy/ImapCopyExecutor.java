@@ -3,7 +3,7 @@ package com.chuseok22.minimail.server.imap.executor.copy;
 import com.chuseok22.minimail.server.common.MailServerException;
 import com.chuseok22.minimail.server.common.ServerErrorCode;
 import com.chuseok22.minimail.server.imap.command.ImapCommand;
-import com.chuseok22.minimail.server.imap.command.ImapSequenceSetResolver;
+import com.chuseok22.minimail.server.imap.command.ImapSequenceSetKind;
 import com.chuseok22.minimail.server.imap.reply.ImapReplyWriter;
 import com.chuseok22.minimail.server.imap.session.ImapSessionContext;
 import com.chuseok22.minimail.server.imap.session.ImapSessionState;
@@ -39,14 +39,21 @@ public class ImapCopyExecutor {
   private final MailRepository mailRepository;
 
   public void execute(Session session, ImapSessionContext sessionContext, ImapCommand command) {
+    execute(session, sessionContext, command, ImapSequenceSetKind.MESSAGE_NUMBER);
+  }
+
+  /**
+   * 번호 집합의 숫자가 무엇을 가리키는지 지정해서 실행 - UID COPY 는 UID 로 지정
+   */
+  public void execute(Session session, ImapSessionContext sessionContext, ImapCommand command, ImapSequenceSetKind sequenceSetKind) {
     // 메일함 SELECTED 상태 검증
     sessionContext.requireState(ImapSessionState.SELECTED);
     // argument 개수 검증 - 번호 집합, 대상 메일함 이름
     command.requireArgumentCount(2);
 
-    // 메시지 번호 집합 -> 메시지 번호 목록 (arguments 첫번째 인자) - 형식 검증(BAD) 을 메일함 조회(NO) 보다 먼저
+    // 번호 집합 -> 메시지 번호 목록 (arguments 첫번째 인자) - 형식 검증(BAD) 을 메일함 조회(NO) 보다 먼저
     List<Long> uids = sessionContext.getUids();
-    List<Integer> messageNumbers = ImapSequenceSetResolver.resolve(command.arguments().getFirst(), uids.size());
+    List<Integer> messageNumbers = sequenceSetKind.resolve(command.arguments().getFirst(), uids);
 
     // 대상 메일함 (arguments 두번째 인자)
     String targetMailboxName = command.arguments().get(1);
