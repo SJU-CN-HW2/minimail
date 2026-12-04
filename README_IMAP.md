@@ -115,7 +115,13 @@ server/src/main/java/com/chuseok22/minimail/server/imap/
 ├─ ImapHandler         연결 하나의 중심. 줄을 받아 해석 → 명령별 실행 → 오류를 BAD/NO로 번역
 ├─ ImapConstant        응답 접두어, 인사말 등 공용 상수
 ├─ command/            명령 줄 해석: ImapCommandParser, ImapCommand, ImapCommandType, ImapSequenceSetResolver
-├─ executor/           명령 실행(명령당 클래스 하나): List·Select·Status·Fetch·Expunge·Close 실행 클래스와 STATUS·FETCH 항목 enum
+├─ executor/           명령 실행. 명령마다 패키지 하나에 실행 클래스와 그 명령 전용 타입을 둔다
+│  ├─ list/            LIST: ImapListExecutor
+│  ├─ select/          SELECT, EXAMINE: ImapSelectExecutor
+│  ├─ status/          STATUS: ImapStatusExecutor, ImapMailboxStatusItem
+│  ├─ fetch/           FETCH: ImapFetchExecutor, ImapFetchDataItem
+│  ├─ expunge/         EXPUNGE: ImapExpungeExecutor
+│  └─ close/           CLOSE: ImapCloseExecutor
 ├─ reply/              응답 줄 작성: ImapReplyWriter, ImapReplyStatus
 └─ session/            연결별 상태: ImapSessionContext, ImapSessionState
 ```
@@ -125,7 +131,7 @@ server/src/main/java/com/chuseok22/minimail/server/imap/
 ### 새 명령을 붙이는 방법
 
 1. `ImapCommandType`에 정의된 명령을 `ImapHandler.execute`의 `switch`에 추가한다.
-2. `executor/`에 실행 클래스를 만들고(`ImapStatusExecutor` 참고) `ImapListener`에서 한 번 만들어 `ImapHandler`에 넘긴다.
+2. `executor/<명령>/` 패키지를 만들어 실행 클래스와 그 명령 전용 타입(인자 enum 등)을 두고(`executor/status/` 참고) `ImapListener`에서 한 번 만들어 `ImapHandler`에 넘긴다. 여러 명령이 쓰는 해석 코드는 `command/`에 둔다.
 3. 응답 형식은 `ImapReplyWriter`에, 새 오류 코드는 `ServerErrorCode`와 `ImapHandler.respondToFailure`에 추가한다.
 4. 이 문서의 "지원 명령" 표를 고친다.
 
