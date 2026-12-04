@@ -2,7 +2,6 @@ package com.chuseok22.minimail.server.imap.executor.fetch;
 
 import com.chuseok22.minimail.server.common.MailServerException;
 import com.chuseok22.minimail.server.common.ServerErrorCode;
-import com.chuseok22.minimail.server.imap.ImapConstant;
 import com.chuseok22.minimail.server.imap.command.ImapCommand;
 import com.chuseok22.minimail.server.imap.command.ImapSequenceSetResolver;
 import com.chuseok22.minimail.server.imap.reply.ImapReplyWriter;
@@ -13,7 +12,6 @@ import com.chuseok22.minimail.server.mail.MailRepository;
 import com.chuseok22.minimail.server.network.Session;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -108,24 +106,10 @@ public class ImapFetchExecutor {
    */
   private String fetchValue(ImapFetchDataItem fetchDataItem, Mail mail) {
     return switch (fetchDataItem) {
-      case FLAGS -> "(" + flags(mail) + ")";
+      case FLAGS -> ImapReplyWriter.flagList(mail.seen(), mail.deleted());
       case UID -> String.valueOf(mail.uid());
       case INTERNALDATE -> ImapReplyWriter.quoted(INTERNAL_DATE_FORMATTER.format(mail.receivedAt()));
       case RFC822_SIZE -> String.valueOf(mail.sizeOctets());
     };
-  }
-
-  /**
-   * 메일에 설정된 플래그 ex) \Seen \Deleted (없으면 빈 문자열)
-   */
-  private String flags(Mail mail) {
-    List<String> flags = new ArrayList<>();
-    if (mail.seen()) {
-      flags.add(ImapConstant.IMAP_FLAG_SEEN);
-    }
-    if (mail.deleted()) {
-      flags.add(ImapConstant.IMAP_FLAG_DELETED);
-    }
-    return String.join(" ", flags);
   }
 }

@@ -3,6 +3,8 @@ package com.chuseok22.minimail.server.imap.reply;
 import com.chuseok22.minimail.server.imap.ImapConstant;
 import com.chuseok22.minimail.server.imap.command.ImapCommand;
 import com.chuseok22.minimail.server.network.Session;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.experimental.UtilityClass;
 
 @UtilityClass
@@ -38,6 +40,21 @@ public class ImapReplyWriter {
    */
   public void completed(Session session, ImapCommand command, String responseCode) {
     tagged(session, command.tag(), ImapReplyStatus.OK, "[" + responseCode + "] " + command.commandType().name() + " completed");
+  }
+
+  /**
+   * 플래그 목록 문자열 만들기 - 설정된 플래그만 나열하고 하나도 없으면 빈 괄호
+   * ex) (\\Seen \\Deleted) / ()
+   */
+  public String flagList(boolean seen, boolean deleted) {
+    List<String> flags = new ArrayList<>();
+    if (seen) {
+      flags.add(ImapConstant.IMAP_FLAG_SEEN);
+    }
+    if (deleted) {
+      flags.add(ImapConstant.IMAP_FLAG_DELETED);
+    }
+    return "(" + String.join(" ", flags) + ")";
   }
 
   /**
