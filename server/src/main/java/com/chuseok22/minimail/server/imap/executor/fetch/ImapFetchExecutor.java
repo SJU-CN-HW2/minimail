@@ -3,7 +3,7 @@ package com.chuseok22.minimail.server.imap.executor.fetch;
 import com.chuseok22.minimail.server.common.MailServerException;
 import com.chuseok22.minimail.server.common.ServerErrorCode;
 import com.chuseok22.minimail.server.imap.command.ImapCommand;
-import com.chuseok22.minimail.server.imap.command.ImapSequenceSetResolver;
+import com.chuseok22.minimail.server.imap.command.ImapSequenceSetKind;
 import com.chuseok22.minimail.server.imap.reply.ImapReplyWriter;
 import com.chuseok22.minimail.server.imap.session.ImapSessionContext;
 import com.chuseok22.minimail.server.imap.session.ImapSessionState;
@@ -12,6 +12,7 @@ import com.chuseok22.minimail.server.mail.MailRepository;
 import com.chuseok22.minimail.server.network.Session;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -43,14 +44,21 @@ public class ImapFetchExecutor {
   private final MailRepository mailRepository;
 
   public void execute(Session session, ImapSessionContext sessionContext, ImapCommand command) {
+    execute(session, sessionContext, command, ImapSequenceSetKind.MESSAGE_NUMBER);
+  }
+
+  /**
+   * 번호 집합의 숫자가 무엇을 가리키는지 지정해서 실행 - UID FETCH 는 UID 로 지정
+   */
+  public void execute(Session session, ImapSessionContext sessionContext, ImapCommand command, ImapSequenceSetKind sequenceSetKind) {
     // 메일함 SELECTED 상태 검증
     sessionContext.requireState(ImapSessionState.SELECTED);
     // 가져올 항목 검증
-    List<ImapFetchDataItem> fetchDataItems = parseFetchDataItems(command.arguments());
+    List<ImapFetchDataItem> fetchDataItems = withRequiredItems(parseFetchDataItems(command.arguments()), sequenceSetKind);
 
-    // 메시지 번호 집합 -> 메시지 번호 목록 (arguments 첫번째 인자)
+    // 번호 집합 -> 메시지 번호 목록 (arguments 첫번째 인자)
     List<Long> uids = sessionContext.getUids();
-    List<Integer> messageNumbers = ImapSequenceSetResolver.resolve(command.arguments().getFirst(), uids.size());
+    List<Integer> messageNumbers = sequenceSetKind.resolve(command.arguments().getFirst(), uids);
 
     for (int messageNumber : messageNumbers) {
       // 메시지 번호 -> UID -> 메일 (SELECT 이후 다른 세션이 지웠으면 건너뜀)
@@ -63,6 +71,18 @@ public class ImapFetchExecutor {
       ImapReplyWriter.fetch(session, messageNumber, fetchValues(fetchDataItems, mail.get()));
     }
     ImapReplyWriter.completed(session, command);
+  }
+
+  /**
+   * UID FETCH 는 UID 를 요청하지 않았어도 응답에 UID 를 포함해야 함 (RFC 3501 6.4.8) - 없으면 마지막에 추가
+   */
+  private List<ImapFetchDataItem> withRequiredItems(List<ImapFetchDataItem> fetchDataItems, ImapSequenceSetKind sequenceSetKind) {
+    if (sequenceSetKind != ImapSequenceSetKind.UID || fetchDataItems.contains(ImapFetchDataItem.UID)) {
+      return fetchDataItems;
+    }
+    List<ImapFetchDataItem> requiredItems = new ArrayList<>(fetchDataItems);
+    requiredItems.add(ImapFetchDataItem.UID);
+    return List.copyOf(requiredItems);
   }
 
   /**
