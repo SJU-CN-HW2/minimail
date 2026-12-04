@@ -33,7 +33,8 @@ minimail 서버가 구현한 IMAP의 **지원 범위와 구조**를 정리한 �
 | `FETCH` | 메일함 선택 후 | 번호 집합(`1`, `1:3`, `1,3`, `*`, `4:2`)과 `FLAGS`, `UID`, `INTERNALDATE`, `RFC822.SIZE`. **본문은 아직 미지원** | #13 |
 | `EXPUNGE` | 메일함 선택 후 (읽기·쓰기로 연 경우만) | `\Deleted` 메일을 지우고 지운 번호를 `* n EXPUNGE`로 응답(큰 번호부터). `EXAMINE`으로 열었으면 `NO` | #13 |
 | `CLOSE` | 메일함 선택 후 | 읽기·쓰기로 열었으면 `\Deleted` 메일을 응답 없이 지우고, 읽기 전용이면 그냥 닫는다. 이후 로그인 상태로 돌아감 | #13 |
-| `STORE`, `COPY`, `UID` | - | 미구현. 지금은 `BAD` 응답 | #13 예정 |
+| `STORE` | 메일함 선택 후 (읽기·쓰기로 연 경우만) | `FLAGS`, `+FLAGS`, `-FLAGS`와 `.SILENT`. 플래그는 `\Seen`, `\Deleted`(괄호로 묶거나 나열). 바뀐 값을 `* n FETCH (FLAGS ...)`로 응답. `EXAMINE`으로 열었으면 `NO` | #13 |
+| `COPY`, `UID` | - | 미구현. 지금은 `BAD` 응답 | #13 예정 |
 | 그 밖의 명령 (`SEARCH`, `APPEND`, `CREATE` 등) | - | 지원 계획 없음. `BAD` 응답 | - |
 
 ## 세션 상태
@@ -54,7 +55,7 @@ minimail 서버가 구현한 IMAP의 **지원 범위와 구조**를 정리한 �
 | 응답 | 언제 |
 |---|---|
 | `OK` | 명령 성공 |
-| `NO` | 문법은 맞지만 처리하지 못함: 로그인 실패, 없는 메일함, 비어 있지 않은 `LIST` reference, 지원하지 않는 `FETCH` 항목, 읽기 전용으로 연 메일함의 변경, 서버 내부 오류(내부 정보 없는 일반 문구) |
+| `NO` | 문법은 맞지만 처리하지 못함: 로그인 실패, 없는 메일함, 비어 있지 않은 `LIST` reference, 지원하지 않는 `FETCH` 항목, 읽기 전용으로 연 메일함의 변경, 지원하지 않는 플래그, 서버 내부 오류(내부 정보 없는 일반 문구) |
 | `BAD` | 명령 자체가 잘못됨: 문법 오류, 모르는·미구현 명령, 현재 상태에서 쓸 수 없는 명령, 범위를 벗어난 메시지 번호 |
 
 - 태그를 알 수 있으면 그 태그로, 알 수 없으면 `*`로 응답한다.
@@ -69,7 +70,7 @@ minimail 서버가 구현한 IMAP의 **지원 범위와 구조**를 정리한 �
 - `SELECT` 때 그 시점의 UID 목록만 세션에 보관한다. `FETCH`는 번호를 이 목록으로 UID로 바꾼 뒤 DB에서 **최신 값**을 읽는다.
 - 다른 세션이 `SELECT` 이후에 지운 메일은 `FETCH`에서 건너뛴다. 새 메일·삭제를 알려 주지는 않는다(`EXISTS` 미송신, `EXPUNGE`는 이 세션이 `EXPUNGE`를 실행했을 때만 응답).
 - `EXPUNGE`·`CLOSE`는 메일함 안의 `\Deleted` 메일을 모두 지운다. 이 세션이 `SELECT`한 뒤 다른 세션이 표시한 메일도 지워지고, 이 세션의 목록에 없는 메일은 `* n EXPUNGE` 응답에 나오지 않는다.
-- 플래그는 `\Seen`, `\Deleted` 두 개만 지원한다.
+- 플래그는 `\Seen`, `\Deleted` 두 개만 지원한다. `STORE`로 바꿀 수 있고, `\Recent`를 포함한 그 밖의 플래그는 `NO`다.
 
 ### `SELECT` 응답
 
@@ -105,6 +106,7 @@ A1 OK [READ-WRITE] SELECT completed
 | 인자 리터럴 | 클라이언트가 보내는 `{n}` 형식 인자 미지원 |
 | 변화 알림 | `NOOP`과 명령 사이에 다른 세션의 변경을 알리지 않는다 |
 | `LIST` | reference가 비어 있지 않으면 `NO`. 메일함 계층 없음 |
+| 지원하지 않는 플래그 | `STORE`에서 `\Seen`, `\Deleted` 밖의 플래그는 명령 전체를 `NO`로 거절한다. RFC는 이 경우 변경을 무시하거나 그 세션 동안만 저장하도록 한다(§7.1 `PERMANENTFLAGS`) |
 | 오류 문구 | 한국어 |
 
 ## 코드 구조
@@ -121,7 +123,8 @@ server/src/main/java/com/chuseok22/minimail/server/imap/
 │  ├─ status/          STATUS: ImapStatusExecutor, ImapMailboxStatusItem
 │  ├─ fetch/           FETCH: ImapFetchExecutor, ImapFetchDataItem
 │  ├─ expunge/         EXPUNGE: ImapExpungeExecutor
-│  └─ close/           CLOSE: ImapCloseExecutor
+│  ├─ close/           CLOSE: ImapCloseExecutor
+│  └─ store/           STORE: ImapStoreExecutor, ImapFlagUpdateMode, ImapFlagUpdateRequest
 ├─ reply/              응답 줄 작성: ImapReplyWriter, ImapReplyStatus
 └─ session/            연결별 상태: ImapSessionContext, ImapSessionState
 ```
