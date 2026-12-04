@@ -35,7 +35,7 @@ minimail 서버가 구현한 IMAP의 **지원 범위와 구조**를 정리한 �
 | `CLOSE` | 메일함 선택 후 | 읽기·쓰기로 열었으면 `\Deleted` 메일을 응답 없이 지우고, 읽기 전용이면 그냥 닫는다. 이후 로그인 상태로 돌아감 | #13 |
 | `STORE` | 메일함 선택 후 (읽기·쓰기로 연 경우만) | `FLAGS`, `+FLAGS`, `-FLAGS`와 `.SILENT`. 플래그는 `\Seen`, `\Deleted`(괄호로 묶거나 나열). 바뀐 값을 `* n FETCH (FLAGS ...)`로 응답. `EXAMINE`으로 열었으면 `NO` | #13 |
 | `COPY` | 메일함 선택 후 (읽기 전용으로 열어도 가능) | 번호 집합과 대상 메일함 이름. 대상이 없으면 `NO`(`CREATE`가 없어 `[TRYCREATE]`는 붙이지 않음). 여러 메일은 한 트랜잭션으로 전부 복사되거나 전부 복사되지 않는다. 본문·수신 시각·플래그는 원본 그대로, `\Recent`는 미지원 | #13 |
-| `UID` | - | 미구현. 지금은 `BAD` 응답 | #13 예정 |
+| `UID` | 메일함 선택 후 | `UID FETCH`, `UID STORE`, `UID COPY`. 번호 집합의 숫자가 메시지 번호 대신 UID. `UID SEARCH`, `UID EXPUNGE` 등 다른 명령은 `BAD` | #13 |
 | 그 밖의 명령 (`SEARCH`, `APPEND`, `CREATE` 등) | - | 지원 계획 없음. `BAD` 응답 | - |
 
 ## 세션 상태
@@ -71,6 +71,7 @@ minimail 서버가 구현한 IMAP의 **지원 범위와 구조**를 정리한 �
 - `SELECT` 때 그 시점의 UID 목록만 세션에 보관한다. `FETCH`는 번호를 이 목록으로 UID로 바꾼 뒤 DB에서 **최신 값**을 읽는다.
 - 다른 세션이 `SELECT` 이후에 지운 메일은 `FETCH`에서 건너뛴다. 새 메일·삭제를 알려 주지는 않는다(`EXISTS` 미송신, `EXPUNGE`는 이 세션이 `EXPUNGE`를 실행했을 때만 응답).
 - `EXPUNGE`·`CLOSE`는 메일함 안의 `\Deleted` 메일을 모두 지운다. 이 세션이 `SELECT`한 뒤 다른 세션이 표시한 메일도 지워지고, 이 세션의 목록에 없는 메일은 `* n EXPUNGE` 응답에 나오지 않는다.
+- `UID FETCH`, `UID STORE`, `UID COPY`는 번호 집합을 UID로 해석한다. 이 세션의 UID 목록에 없는 UID(`SELECT` 이후 새로 온 메일 포함)는 오류 없이 무시하고, `*`는 가장 큰 UID다. 응답의 `* n FETCH`에서 `n`은 항상 메시지 번호이고, `UID` 응답에는 `UID` 항목이 항상 들어간다(RFC 3501 §6.4.8).
 - 플래그는 `\Seen`, `\Deleted` 두 개만 지원한다. `STORE`로 바꿀 수 있고, `\Recent`를 포함한 그 밖의 플래그는 `NO`다.
 
 ### `SELECT` 응답
@@ -117,7 +118,7 @@ server/src/main/java/com/chuseok22/minimail/server/imap/
 ├─ ImapListener        IMAP 리스너 시작과 부품 조립 (ServerMain 이 호출)
 ├─ ImapHandler         연결 하나의 중심. 줄을 받아 해석 → 명령별 실행 → 오류를 BAD/NO로 번역
 ├─ ImapConstant        응답 접두어, 인사말 등 공용 상수
-├─ command/            명령 줄 해석: ImapCommandParser, ImapCommand, ImapCommandType, ImapSequenceSetResolver
+├─ command/            명령 줄 해석: ImapCommandParser, ImapCommand, ImapCommandType, ImapSequenceSetResolver, ImapSequenceSetKind
 ├─ executor/           명령 실행. 명령마다 패키지 하나에 실행 클래스와 그 명령 전용 타입을 둔다
 │  ├─ list/            LIST: ImapListExecutor
 │  ├─ select/          SELECT, EXAMINE: ImapSelectExecutor
@@ -126,7 +127,8 @@ server/src/main/java/com/chuseok22/minimail/server/imap/
 │  ├─ expunge/         EXPUNGE: ImapExpungeExecutor
 │  ├─ close/           CLOSE: ImapCloseExecutor
 │  ├─ store/           STORE: ImapStoreExecutor, ImapFlagUpdateMode, ImapFlagUpdateRequest
-│  └─ copy/            COPY: ImapCopyExecutor
+│  ├─ copy/            COPY: ImapCopyExecutor
+│  └─ uid/             UID: ImapUidExecutor (FETCH, STORE, COPY 실행 클래스를 UID 모드로 호출)
 ├─ reply/              응답 줄 작성: ImapReplyWriter, ImapReplyStatus
 └─ session/            연결별 상태: ImapSessionContext, ImapSessionState
 ```
