@@ -16,8 +16,10 @@ public class ImapConstant {
   public static final String IMAP_ATTRIBUTE_NOSELECT = "\\Noselect";
 
   // SELECT·EXAMINE 응답 - 이 서버가 지원하는 플래그, 클라이언트가 영구 변경할 수 있는 플래그
-  public static final String IMAP_FLAGS_RESPONSE = "FLAGS (\\Seen \\Deleted)";
-  public static final String IMAP_PERMANENT_FLAGS_READ_WRITE = "(\\Seen \\Deleted)";
+  public static final String IMAP_FLAG_SEEN = "\\Seen";
+  public static final String IMAP_FLAG_DELETED = "\\Deleted";
+  public static final String IMAP_FLAGS_RESPONSE = "FLAGS (" + IMAP_FLAG_SEEN + " " + IMAP_FLAG_DELETED + ")";
+  public static final String IMAP_PERMANENT_FLAGS_READ_WRITE = "(" + IMAP_FLAG_SEEN + " " + IMAP_FLAG_DELETED + ")";
   public static final String IMAP_PERMANENT_FLAGS_READ_ONLY = "()";
 
   // 태그 있는 OK 응답 앞에 붙이는 응답 코드 - 메일함을 읽기·쓰기 / 읽기 전용으로 열었음
