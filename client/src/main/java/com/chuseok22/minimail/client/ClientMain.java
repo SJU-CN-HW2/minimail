@@ -2,6 +2,9 @@ package com.chuseok22.minimail.client;
 
 import com.chuseok22.minimail.client.common.MailClientException;
 import com.chuseok22.minimail.client.config.ClientConfig;
+import com.chuseok22.minimail.client.smtp.SmtpConsole;
+import java.nio.charset.StandardCharsets;
+import java.util.Scanner;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -10,6 +13,9 @@ import lombok.NoArgsConstructor;
 public final class ClientMain {
 
   private static final int FAILURE_EXIT_CODE = 1;
+
+  private static final String MENU_SMTP = "1";
+  private static final String MENU_EXIT = "0";
 
   public static void main(String[] arguments) {
     ClientConfig config;
@@ -24,5 +30,28 @@ public final class ClientMain {
     System.out.println("SMTP 포트: " + config.smtpPort());
     System.out.println("POP3 포트: " + config.pop3Port());
     System.out.println("IMAP 포트: " + config.imapPort());
+
+    Scanner scanner = new Scanner(System.in, StandardCharsets.UTF_8);
+    while (true) {
+      System.out.println();
+      System.out.println(MENU_SMTP + ". 메일 보내기 (SMTP)");
+      System.out.println(MENU_EXIT + ". 종료");
+      System.out.print("선택: ");
+      if (!scanner.hasNextLine()) {
+        return;
+      }
+      String choice = scanner.nextLine().strip();
+      try {
+        switch (choice) {
+          case MENU_SMTP -> new SmtpConsole(scanner).run(config);
+          case MENU_EXIT -> {
+            return;
+          }
+          default -> System.out.println("없는 메뉴입니다.");
+        }
+      } catch (MailClientException exception) {
+        System.out.println("실패: " + exception.getMessage());
+      }
+    }
   }
 }
