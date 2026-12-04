@@ -31,7 +31,9 @@ minimail 서버가 구현한 IMAP의 **지원 범위와 구조**를 정리한 �
 | `EXAMINE` | 로그인 후, 메일함 선택 후 | 읽기 전용으로 열기 (`PERMANENTFLAGS ()`) | #13 |
 | `STATUS` | 로그인 후, 메일함 선택 후 | `MESSAGES`, `RECENT`(항상 0), `UIDNEXT`, `UIDVALIDITY`, `UNSEEN` | #13 |
 | `FETCH` | 메일함 선택 후 | 번호 집합(`1`, `1:3`, `1,3`, `*`, `4:2`)과 `FLAGS`, `UID`, `INTERNALDATE`, `RFC822.SIZE`. **본문은 아직 미지원** | #13 |
-| `STORE`, `EXPUNGE`, `CLOSE`, `COPY`, `UID` | - | 미구현. 지금은 `BAD` 응답 | #14 예정 |
+| `EXPUNGE` | 메일함 선택 후 (읽기·쓰기로 연 경우만) | `\Deleted` 메일을 지우고 지운 번호를 `* n EXPUNGE`로 응답(큰 번호부터). `EXAMINE`으로 열었으면 `NO` | #13 |
+| `CLOSE` | 메일함 선택 후 | 읽기·쓰기로 열었으면 `\Deleted` 메일을 응답 없이 지우고, 읽기 전용이면 그냥 닫는다. 이후 로그인 상태로 돌아감 | #13 |
+| `STORE`, `COPY`, `UID` | - | 미구현. 지금은 `BAD` 응답 | #13 예정 |
 | 그 밖의 명령 (`SEARCH`, `APPEND`, `CREATE` 등) | - | 지원 계획 없음. `BAD` 응답 | - |
 
 ## 세션 상태
@@ -44,6 +46,7 @@ minimail 서버가 구현한 IMAP의 **지원 범위와 구조**를 정리한 �
 
 - 각 명령은 시작할 때 현재 상태를 검사하고, 맞지 않으면 `BAD`로 거절한다.
 - `SELECT`·`EXAMINE`을 시작하면 이전에 선택한 메일함이 먼저 해제된다. 새 메일함을 못 열면(없는 메일함 등) 선택된 메일함 없이 로그인 상태(`AUTHENTICATED`)로 돌아간다.
+- `CLOSE`는 선택한 메일함을 닫고 로그인 상태(`AUTHENTICATED`)로 돌아간다.
 - 이미 로그인한 상태의 `LOGIN`은 `BAD`다.
 
 ## 응답 규칙
@@ -51,7 +54,7 @@ minimail 서버가 구현한 IMAP의 **지원 범위와 구조**를 정리한 �
 | 응답 | 언제 |
 |---|---|
 | `OK` | 명령 성공 |
-| `NO` | 문법은 맞지만 처리하지 못함: 로그인 실패, 없는 메일함, 비어 있지 않은 `LIST` reference, 지원하지 않는 `FETCH` 항목, 서버 내부 오류(내부 정보 없는 일반 문구) |
+| `NO` | 문법은 맞지만 처리하지 못함: 로그인 실패, 없는 메일함, 비어 있지 않은 `LIST` reference, 지원하지 않는 `FETCH` 항목, 읽기 전용으로 연 메일함의 변경, 서버 내부 오류(내부 정보 없는 일반 문구) |
 | `BAD` | 명령 자체가 잘못됨: 문법 오류, 모르는·미구현 명령, 현재 상태에서 쓸 수 없는 명령, 범위를 벗어난 메시지 번호 |
 
 - 태그를 알 수 있으면 그 태그로, 알 수 없으면 `*`로 응답한다.
@@ -64,7 +67,8 @@ minimail 서버가 구현한 IMAP의 **지원 범위와 구조**를 정리한 �
 - **메시지 번호**는 메일함을 열었을 때 메일의 순서(1부터)이고, **UID**는 메일마다 붙는 고유 번호다. 메일을 지워도 UID는 다시 쓰지 않는다.
 - `UIDVALIDITY`는 메일함이 만들어진 시각(초)이고, `UIDNEXT`는 다음에 받을 메일의 UID다.
 - `SELECT` 때 그 시점의 UID 목록만 세션에 보관한다. `FETCH`는 번호를 이 목록으로 UID로 바꾼 뒤 DB에서 **최신 값**을 읽는다.
-- 다른 세션이 `SELECT` 이후에 지운 메일은 `FETCH`에서 건너뛴다. 새 메일·삭제를 알려 주지는 않는다(`EXISTS`, `EXPUNGE` 미송신).
+- 다른 세션이 `SELECT` 이후에 지운 메일은 `FETCH`에서 건너뛴다. 새 메일·삭제를 알려 주지는 않는다(`EXISTS` 미송신, `EXPUNGE`는 이 세션이 `EXPUNGE`를 실행했을 때만 응답).
+- `EXPUNGE`·`CLOSE`는 메일함 안의 `\Deleted` 메일을 모두 지운다. 이 세션이 `SELECT`한 뒤 다른 세션이 표시한 메일도 지워지고, 이 세션의 목록에 없는 메일은 `* n EXPUNGE` 응답에 나오지 않는다.
 - 플래그는 `\Seen`, `\Deleted` 두 개만 지원한다.
 
 ### `SELECT` 응답
@@ -111,7 +115,7 @@ server/src/main/java/com/chuseok22/minimail/server/imap/
 ├─ ImapHandler         연결 하나의 중심. 줄을 받아 해석 → 명령별 실행 → 오류를 BAD/NO로 번역
 ├─ ImapConstant        응답 접두어, 인사말 등 공용 상수
 ├─ command/            명령 줄 해석: ImapCommandParser, ImapCommand, ImapCommandType, ImapSequenceSetResolver
-├─ executor/           명령 실행(명령당 클래스 하나): List·Select·Status·Fetch 실행 클래스와 STATUS·FETCH 항목 enum
+├─ executor/           명령 실행(명령당 클래스 하나): List·Select·Status·Fetch·Expunge·Close 실행 클래스와 STATUS·FETCH 항목 enum
 ├─ reply/              응답 줄 작성: ImapReplyWriter, ImapReplyStatus
 └─ session/            연결별 상태: ImapSessionContext, ImapSessionState
 ```
