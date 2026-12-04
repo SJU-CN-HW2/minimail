@@ -11,6 +11,11 @@ import java.nio.charset.StandardCharsets;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+/**
+ * POP3 연결 하나 처리
+ * 응답은 +OK(성공) / -ERR(실패)로 시작
+ * 여러 줄 응답(LIST, RETR, UIDL)은 "." 한 줄로 끝남
+ */
 @Slf4j
 @RequiredArgsConstructor
 public class Pop3Handler implements ProtocolHandler {
@@ -24,11 +29,19 @@ public class Pop3Handler implements ProtocolHandler {
   private String pendingAddress;
   private Pop3Maildrop maildrop;
 
+  /**
+   * 클라이언트 접속 시 서버가 먼저 인사
+   * S: +OK minimail POP3 ready
+   */
   @Override
   public void onConnect(Session session) {
     session.writeLine(OK + " minimail POP3 ready");
   }
 
+  /**
+   * 클라이언트가 보낸 한 줄 처리
+   * POP3 오류는 -ERR로 응답, 그 외 오류는 TcpServer가 로그 후 연결 종료
+   */
   @Override
   public void onLine(Session session, String line) {
     try {
@@ -41,6 +54,9 @@ public class Pop3Handler implements ProtocolHandler {
     }
   }
 
+  /**
+   * 현재 상태에서 쓸 수 있는 명령인지 확인 후 명령별 함수로 분기
+   */
   private void handle(Session session, Pop3Request request) {
     if (!isAllowed(request.command())) {
       throw new MailServerException(ServerErrorCode.POP3_INVALID_COMMAND);
@@ -58,6 +74,11 @@ public class Pop3Handler implements ProtocolHandler {
     }
   }
 
+  /**
+   * 상태별 사용 가능 명령
+   * - AUTHORIZATION(로그인 전): USER, PASS, QUIT
+   * - TRANSACTION(로그인 후): STAT, LIST, RETR, DELE, RSET, UIDL, QUIT
+   */
   private boolean isAllowed(Pop3Command command) {
     return switch (command) {
       case USER, PASS -> state == Pop3State.AUTHORIZATION;
@@ -66,11 +87,22 @@ public class Pop3Handler implements ProtocolHandler {
     };
   }
 
+  /**
+   * USER: 로그인할 주소를 PASS가 올 때까지 기억
+   * C: USER koeun@minimail.test
+   * S: +OK User accepted
+   */
   private void user(Session session, Pop3Request request) {
     pendingAddress = request.requiredArgument();
     session.writeLine(OK + " User accepted");
   }
 
+  /**
+   * PASS: 주소·비밀번호 확인 후 INBOX 메일을 읽어 오고 TRANSACTION 상태로 변경
+   * C: PASS koeun
+   * S: +OK Authentication successful
+   * 실패시 -> S: -ERR 로그인에 실패했습니다
+   */
   private void pass(Session session, Pop3Request request) {
     String password = request.requiredArgument();
     if (pendingAddress == null) {
@@ -83,10 +115,25 @@ public class Pop3Handler implements ProtocolHandler {
     session.writeLine(OK + " Authentication successful");
   }
 
+  /**
+   * STAT: 남은 메일 개수와 크기 합
+   * C: STAT
+   * S: +OK 2 180
+   */
   private void stat(Session session) {
     session.writeLine(OK + " " + maildrop.messageCount() + " " + maildrop.totalOctets());
   }
 
+  /**
+   * LIST: 메일 번호별 크기
+   * C: LIST
+   * S: +OK 2 messages
+   * S: 1 100
+   * S: 2 80
+   * S: .
+   * C: LIST 2
+   * S: +OK 2 80
+   */
   private void list(Session session, Pop3Request request) {
     if (request.hasArgument()) {
       int messageNumber = request.messageNumber();
@@ -100,6 +147,13 @@ public class Pop3Handler implements ProtocolHandler {
     session.writeLine(TERMINATION);
   }
 
+  /**
+   * RETR: 메일 원문 전송 (읽음 표시는 바꾸지 않음)
+   * C: RETR 1
+   * S: +OK 100 octets
+   * S: (메일 원문)
+   * S: .
+   */
   private void retrieve(Session session, Pop3Request request) {
     Mail mail = maildrop.find(request.messageNumber());
     session.writeLine(OK + " " + mail.sizeOctets() + " octets");
@@ -108,6 +162,9 @@ public class Pop3Handler implements ProtocolHandler {
     session.writeLine(TERMINATION);
   }
 
+  /**
+   * "."으로 시작하는 본문 줄은 ".."으로 보냄 (끝 표시와 구분)
+   */
   private String byteStuff(String line) {
     if (line.startsWith(TERMINATION)) {
       return TERMINATION + line;
@@ -115,18 +172,38 @@ public class Pop3Handler implements ProtocolHandler {
     return line;
   }
 
+  /**
+   * DELE: 삭제 표시만 함, 실제 삭제는 QUIT 때
+   * C: DELE 1
+   * S: +OK message 1 deleted
+   */
   private void delete(Session session, Pop3Request request) {
     int messageNumber = request.messageNumber();
     maildrop.markDeleted(messageNumber);
     session.writeLine(OK + " message " + messageNumber + " deleted");
   }
 
+  /**
+   * RSET: 이 세션의 삭제 표시 전부 취소
+   * C: RSET
+   * S: +OK maildrop has 2 messages (180 octets)
+   */
   private void reset(Session session) {
     maildrop.resetDeleted();
     session.writeLine(OK + " maildrop has " + maildrop.messageCount() + " messages ("
         + maildrop.totalOctets() + " octets)");
   }
 
+  /**
+   * UIDL: 메일 번호별 고유 ID
+   * C: UIDL
+   * S: +OK
+   * S: 1 101
+   * S: 2 102
+   * S: .
+   * C: UIDL 2
+   * S: +OK 2 102
+   */
   private void uniqueIdListing(Session session, Pop3Request request) {
     if (request.hasArgument()) {
       int messageNumber = request.messageNumber();
@@ -140,6 +217,11 @@ public class Pop3Handler implements ProtocolHandler {
     session.writeLine(TERMINATION);
   }
 
+  /**
+   * QUIT: 로그인 상태면 UPDATE로 바꾸고 삭제 표시한 메일을 지운 뒤 연결 종료
+   * C: QUIT
+   * S: +OK Goodbye
+   */
   private void quit(Session session) {
     if (state == Pop3State.TRANSACTION) {
       changeState(Pop3State.UPDATE);
@@ -149,6 +231,9 @@ public class Pop3Handler implements ProtocolHandler {
     session.close();
   }
 
+  /**
+   * 상태 변경 + 로그
+   */
   private void changeState(Pop3State nextState) {
     log.info("상태 전이. from={} to={}", state, nextState);
     state = nextState;
