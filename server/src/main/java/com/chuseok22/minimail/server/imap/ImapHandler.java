@@ -13,6 +13,7 @@ import com.chuseok22.minimail.server.imap.executor.list.ImapListExecutor;
 import com.chuseok22.minimail.server.imap.executor.select.ImapSelectExecutor;
 import com.chuseok22.minimail.server.imap.executor.status.ImapStatusExecutor;
 import com.chuseok22.minimail.server.imap.executor.store.ImapStoreExecutor;
+import com.chuseok22.minimail.server.imap.executor.uid.ImapUidExecutor;
 import com.chuseok22.minimail.server.imap.reply.ImapReplyStatus;
 import com.chuseok22.minimail.server.imap.reply.ImapReplyWriter;
 import com.chuseok22.minimail.server.imap.session.ImapSessionContext;
@@ -44,6 +45,7 @@ public class ImapHandler implements ProtocolHandler {
   private final ImapCloseExecutor imapCloseExecutor;
   private final ImapStoreExecutor imapStoreExecutor;
   private final ImapCopyExecutor imapCopyExecutor;
+  private final ImapUidExecutor imapUidExecutor;
   private final ImapSessionContext imapSessionContext = new ImapSessionContext();
 
   /**
@@ -91,6 +93,7 @@ public class ImapHandler implements ProtocolHandler {
       case CLOSE -> imapCloseExecutor.execute(session, imapSessionContext, command);
       case STORE -> imapStoreExecutor.execute(session, imapSessionContext, command);
       case COPY -> imapCopyExecutor.execute(session, imapSessionContext, command);
+      case UID -> imapUidExecutor.execute(session, imapSessionContext, command);
       // TODO: 명령이 추가되면 case 추가하여 구현
       default -> throw new MailServerException(ServerErrorCode.IMAP_UNSUPPORTED_COMMAND);
     }
