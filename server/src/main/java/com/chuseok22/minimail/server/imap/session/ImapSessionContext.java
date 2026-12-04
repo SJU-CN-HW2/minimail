@@ -38,6 +38,13 @@ public class ImapSessionContext {
   }
 
   /**
+   * 선택한 메일함의 UID 목록 갱신 - 메일을 지운 뒤 남은 UID 목록으로 바꿈 (메시지 번호는 목록 순서)
+   */
+  public void updateUids(List<Long> uids) {
+    this.uids = List.copyOf(uids);
+  }
+
+  /**
    * 메일함 선택 해제 - SELECTED 상태였다면 AUTHENTICATED 상태로 돌아감
    */
   public void clearSelection() {
@@ -65,6 +72,16 @@ public class ImapSessionContext {
     if (!Arrays.asList(expectedStates).contains(imapSessionState)) {
       log.warn("IMAP 세션 상태가 올바르지 않습니다. 현재상태: {}, 기대한 상태: {}", imapSessionState, Arrays.toString(expectedStates));
       throw new MailServerException(ServerErrorCode.IMAP_INVALID_STATE);
+    }
+  }
+
+  /**
+   * 읽기·쓰기로 연 메일함인지 검증 - EXAMINE 으로 열었으면 NO 응답
+   */
+  public void requireWritableMailbox() {
+    if (readOnly) {
+      log.warn("읽기 전용으로 연 메일함은 변경할 수 없습니다. 메일함: {}", mailbox.name());
+      throw new MailServerException(ServerErrorCode.IMAP_MAILBOX_READ_ONLY);
     }
   }
 
