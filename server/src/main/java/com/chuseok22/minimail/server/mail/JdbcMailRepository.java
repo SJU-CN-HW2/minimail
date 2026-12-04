@@ -158,6 +158,18 @@ public final class JdbcMailRepository implements MailRepository {
         });
   }
 
+  @Override
+  public List<Mail> copyAll(List<UUID> mailIds, UUID targetMailboxId) {
+    return transactionManager.execute(
+        () -> {
+          List<Mail> copies = new ArrayList<>();
+          for (UUID mailId : mailIds) {
+            copies.add(copy(mailId, targetMailboxId));
+          }
+          return copies;
+        });
+  }
+
   /** 메일함의 다음 UID를 발급한다. 호출자가 트랜잭션 안에서 부른다(행 잠금이 커밋까지 유지된다). */
   private long issueUid(UUID mailboxId) {
     return transactionManager.withConnection(
