@@ -1,4 +1,4 @@
-package com.chuseok22.minimail.server.imap.executor;
+package com.chuseok22.minimail.server.imap.executor.expunge;
 
 import com.chuseok22.minimail.server.imap.command.ImapCommand;
 import com.chuseok22.minimail.server.imap.reply.ImapReplyWriter;
