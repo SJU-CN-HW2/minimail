@@ -40,6 +40,7 @@ public enum ServerErrorCode {
   IMAP_UNSUPPORTED_LIST_REFERENCE("LIST 의 reference 인자는 지원하지 않습니다 (빈 문자열만 가능)"),
   IMAP_UNSUPPORTED_FETCH_ITEM("지원하지 않는 FETCH 항목입니다"),
   IMAP_MAILBOX_READ_ONLY("읽기 전용으로 연 메일함은 변경할 수 없습니다"),
+  IMAP_UNSUPPORTED_FLAG("지원하지 않는 플래그입니다 (\\Seen, \\Deleted 만 지원합니다)"),
   ;
 
   private final String errorMessage;
