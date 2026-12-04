@@ -1,0 +1,162 @@
+# IMAP 구현 범위
+
+minimail 서버가 구현한 IMAP의 **지원 범위와 구조**를 정리한 문서다. 담당: 백지훈.
+
+- IMAP 프로토콜 자체의 설명이 아니라 **우리가 구현한 부분**을 기록한다. 기준 문서는 [RFC 3501](https://www.rfc-editor.org/rfc/rfc3501)(IMAP4rev1)이고, 전체 구현이 아니라 과제용 부분 구현이다.
+- 작성 기준: 2026-12-04, 브랜치 `#13`(`SELECT`·`EXAMINE`·`STATUS`·`FETCH` 구현 중). 코드와 이 문서가 다르면 코드가 맞다.
+- 이슈·PR: 상위 [#9](https://github.com/SJU-CN-HW2/minimail/issues/9), 접속·`LOGIN`·`LIST` [PR #12](https://github.com/SJU-CN-HW2/minimail/pull/12), 메일함 열기와 읽기 [#13](https://github.com/SJU-CN-HW2/minimail/issues/13), 메일 변경 [#14](https://github.com/SJU-CN-HW2/minimail/issues/14), 클라이언트 [#15](https://github.com/SJU-CN-HW2/minimail/issues/15), `\Recent` [#16](https://github.com/SJU-CN-HW2/minimail/issues/16)
+
+## 한눈에 보기
+
+| 항목 | 값 |
+|---|---|
+| 포트 | 환경변수 `IMAP_PORT` (예시 값 `20143`, `server/.env.example`) |
+| 접속 직후 | 서버가 먼저 `* OK IMAP4rev1 minimail ready` 를 보낸다 |
+| 지원 확장 | 없음. `CAPABILITY` 응답은 `IMAP4rev1` 하나 |
+| 읽기 제한 시간 | 30분 (이 시간 동안 명령이 없으면 연결을 끊는다) |
+| 동시 연결 수 | 프로토콜 리스너당 최대 100 |
+| 한 줄 최대 길이 | 65,536바이트 |
+| 인증 | `LOGIN` 평문. 암호화(`STARTTLS`)는 미지원 |
+
+## 지원 명령
+
+| 명령 | 사용 가능한 상태 | 지원 범위 | 구현 |
+|---|---|---|---|
+| `CAPABILITY` | 모든 상태 | `* CAPABILITY IMAP4rev1` 응답 | PR #12 |
+| `NOOP` | 모든 상태 | 아무 일도 하지 않고 `OK`. 새 메일·삭제 알림은 보내지 않는다 | PR #12 |
+| `LOGOUT` | 모든 상태 | `* BYE` → `OK` → 서버가 연결 종료 | PR #12 |
+| `LOGIN` | 로그인 전 | 주소와 비밀번호. 틀리면 없는 주소든 비밀번호든 같은 `NO` | PR #12 |
+| `LIST` | 로그인 후, 메일함 선택 후 | reference는 빈 문자열만. 패턴 `*`·`%`(둘 다 "아무 문자열"). `INBOX`만 대소문자 무시 | PR #12 |
+| `SELECT` | 로그인 후, 메일함 선택 후 | 읽기·쓰기로 열기 | #13 |
+| `EXAMINE` | 로그인 후, 메일함 선택 후 | 읽기 전용으로 열기 (`PERMANENTFLAGS ()`) | #13 |
+| `STATUS` | 로그인 후, 메일함 선택 후 | `MESSAGES`, `RECENT`(항상 0), `UIDNEXT`, `UIDVALIDITY`, `UNSEEN` | #13 |
+| `FETCH` | 메일함 선택 후 | 번호 집합(`1`, `1:3`, `1,3`, `*`, `4:2`)과 `FLAGS`, `UID`, `INTERNALDATE`, `RFC822.SIZE`. **본문은 아직 미지원** | #13 |
+| `STORE`, `EXPUNGE`, `CLOSE`, `COPY`, `UID` | - | 미구현. 지금은 `BAD` 응답 | #14 예정 |
+| 그 밖의 명령 (`SEARCH`, `APPEND`, `CREATE` 등) | - | 지원 계획 없음. `BAD` 응답 | - |
+
+## 세션 상태
+
+```
+접속 ──▶ NOT_AUTHENTICATED ──LOGIN──▶ AUTHENTICATED ──SELECT/EXAMINE──▶ SELECTED ──LOGOUT──▶ LOGOUT(연결 종료)
+                                           ▲                                │
+                                           └──── 새 SELECT/EXAMINE 실패 ─────┘
+```
+
+- 각 명령은 시작할 때 현재 상태를 검사하고, 맞지 않으면 `BAD`로 거절한다.
+- `SELECT`·`EXAMINE`을 시작하면 이전에 선택한 메일함이 먼저 해제된다. 새 메일함을 못 열면(없는 메일함 등) 선택된 메일함 없이 로그인 상태(`AUTHENTICATED`)로 돌아간다.
+- 이미 로그인한 상태의 `LOGIN`은 `BAD`다.
+
+## 응답 규칙
+
+| 응답 | 언제 |
+|---|---|
+| `OK` | 명령 성공 |
+| `NO` | 문법은 맞지만 처리하지 못함: 로그인 실패, 없는 메일함, 비어 있지 않은 `LIST` reference, 지원하지 않는 `FETCH` 항목, 서버 내부 오류(내부 정보 없는 일반 문구) |
+| `BAD` | 명령 자체가 잘못됨: 문법 오류, 모르는·미구현 명령, 현재 상태에서 쓸 수 없는 명령, 범위를 벗어난 메시지 번호 |
+
+- 태그를 알 수 있으면 그 태그로, 알 수 없으면 `*`로 응답한다.
+- 소켓 오류와 시간 초과는 응답하지 않고 연결을 정리한다.
+- 오류 문구는 한국어다. RFC는 ASCII 문구를 권장한다.
+
+## 메일함과 메시지 번호
+
+- 메일함 이름은 계정마다 `INBOX`, `Sent`, `Trash` 세 개다(시드 데이터 기준). 하위 메일함(계층)은 없어서 `LIST`는 구분자를 `NIL`로 응답한다.
+- **메시지 번호**는 메일함을 열었을 때 메일의 순서(1부터)이고, **UID**는 메일마다 붙는 고유 번호다. 메일을 지워도 UID는 다시 쓰지 않는다.
+- `UIDVALIDITY`는 메일함이 만들어진 시각(초)이고, `UIDNEXT`는 다음에 받을 메일의 UID다.
+- `SELECT` 때 그 시점의 UID 목록만 세션에 보관한다. `FETCH`는 번호를 이 목록으로 UID로 바꾼 뒤 DB에서 **최신 값**을 읽는다.
+- 다른 세션이 `SELECT` 이후에 지운 메일은 `FETCH`에서 건너뛴다. 새 메일·삭제를 알려 주지는 않는다(`EXISTS`, `EXPUNGE` 미송신).
+- 플래그는 `\Seen`, `\Deleted` 두 개만 지원한다.
+
+### `SELECT` 응답
+
+```
+* FLAGS (\Seen \Deleted)
+* 3 EXISTS
+* 0 RECENT
+* OK [UNSEEN 2] First unseen message
+* OK [UIDVALIDITY 1796319153] UIDs valid
+* OK [UIDNEXT 4] Predicted next UID
+* OK [PERMANENTFLAGS (\Seen \Deleted)] Permanent flags
+A1 OK [READ-WRITE] SELECT completed
+```
+
+- `UNSEEN`은 안 읽은 메일이 있을 때만 보내고, 값은 **첫 번째 안 읽은 메일의 번호**다. `STATUS`의 `UNSEEN`(안 읽은 메일의 **개수**)과 뜻이 다르다.
+- `EXAMINE`은 같은 응답에 `[READ-ONLY]`와 `PERMANENTFLAGS ()`를 쓴다.
+
+### `FETCH` 규칙
+
+- 번호가 0이거나 메시지 수보다 크면 `BAD`다. 메일이 하나도 없는 메일함에서는 `1:*`도 `BAD`다.
+- 항목은 하나면 괄호를 생략할 수 있고(`FETCH 1 FLAGS`), 여럿이면 괄호가 필요하다. 응답은 요청한 순서대로 한다.
+- `ENVELOPE`, `BODYSTRUCTURE`, `BODY[...]`, `ALL`·`FAST`·`FULL`은 미지원이라 `NO`다. 일부만 지원해도 부분 응답 없이 `NO`만 응답한다.
+- `INTERNALDATE`는 `" 3-Dec-2026 09:08:07 +0000"` 형식(UTC)이다.
+
+## RFC 3501과 다른 점, 아직 안 된 것
+
+| 구분 | 내용 |
+|---|---|
+| 보안 | `STARTTLS`와 `LOGINDISABLED` 미지원. 암호화 없이 평문 `LOGIN`을 허용한다 |
+| 로그 | 서버가 받은 줄을 INFO로 기록하므로 `LOGIN`의 비밀번호도 로그에 남는다(마스킹하지 않기로 팀 결정) |
+| `\Recent` | 저장하지 않아 `RECENT`는 항상 0 (이슈 #16) |
+| `FETCH` 본문 | `BODY[]`, `BODY[HEADER]`, `BODY[TEXT]`와 `PEEK`, 읽음 자동 표시는 미구현. 본문을 보내려면 공통 `Session`에 바이트 쓰기가 필요해 팀과 협의한다 |
+| 인자 리터럴 | 클라이언트가 보내는 `{n}` 형식 인자 미지원 |
+| 변화 알림 | `NOOP`과 명령 사이에 다른 세션의 변경을 알리지 않는다 |
+| `LIST` | reference가 비어 있지 않으면 `NO`. 메일함 계층 없음 |
+| 오류 문구 | 한국어 |
+
+## 코드 구조
+
+```
+server/src/main/java/com/chuseok22/minimail/server/imap/
+├─ ImapListener        IMAP 리스너 시작과 부품 조립 (ServerMain 이 호출)
+├─ ImapHandler         연결 하나의 중심. 줄을 받아 해석 → 명령별 실행 → 오류를 BAD/NO로 번역
+├─ ImapConstant        응답 접두어, 인사말 등 공용 상수
+├─ command/            명령 줄 해석: ImapCommandParser, ImapCommand, ImapCommandType, ImapSequenceSetResolver
+├─ executor/           명령 실행(명령당 클래스 하나): List·Select·Status·Fetch 실행 클래스와 STATUS·FETCH 항목 enum
+├─ reply/              응답 줄 작성: ImapReplyWriter, ImapReplyStatus
+└─ session/            연결별 상태: ImapSessionContext, ImapSessionState
+```
+
+처리 흐름은 `ImapHandler.onLine` → `ImapCommandParser.parse`(태그·명령·인자) → `switch`로 실행 클래스 호출 → `ImapReplyWriter`로 응답이다. 오류는 `MailServerException`으로 던지고 `ImapHandler`가 한 곳에서 `BAD`/`NO`로 번역한다.
+
+### 새 명령을 붙이는 방법
+
+1. `ImapCommandType`에 정의된 명령을 `ImapHandler.execute`의 `switch`에 추가한다.
+2. `executor/`에 실행 클래스를 만들고(`ImapStatusExecutor` 참고) `ImapListener`에서 한 번 만들어 `ImapHandler`에 넘긴다.
+3. 응답 형식은 `ImapReplyWriter`에, 새 오류 코드는 `ServerErrorCode`와 `ImapHandler.respondToFailure`에 추가한다.
+4. 이 문서의 "지원 명령" 표를 고친다.
+
+## 직접 확인해 보기
+
+서버를 띄우고 `nc`로 접속해서 한 줄씩 입력한다. 줄 끝은 `\n`만 보내도 `\r\n`도 서버가 처리한다. 계정은 `server/src/main/resources/db/migration/R__seed_demo_members.sql`의 시드 계정을 쓴다.
+
+```
+$ nc -C localhost 20143
+* OK IMAP4rev1 minimail ready
+a1 LOGIN jihoon@minimail.test <비밀번호>
+a1 OK LOGIN completed
+a2 LIST "" "*"
+* LIST (\Noinferiors) NIL "INBOX"
+* LIST (\Noinferiors) NIL "Sent"
+* LIST (\Noinferiors) NIL "Trash"
+a2 OK LIST completed
+a3 SELECT INBOX
+...
+a3 OK [READ-WRITE] SELECT completed
+a4 STATUS INBOX (MESSAGES UIDNEXT UNSEEN)
+* STATUS "INBOX" (MESSAGES 3 UIDNEXT 4 UNSEEN 2)
+a4 OK STATUS completed
+a5 FETCH 1:2 (FLAGS UID RFC822.SIZE)
+* 1 FETCH (FLAGS (\Seen) UID 1 RFC822.SIZE 100)
+* 2 FETCH (FLAGS () UID 2 RFC822.SIZE 200)
+a5 OK FETCH completed
+a6 LOGOUT
+* BYE minimail closing connection
+a6 OK LOGOUT completed
+```
+
+시드 데이터에는 메일이 없어서 `SELECT`가 `0 EXISTS`로 나온다. `STATUS`와 `FETCH` 예시처럼 메일이 있는 상태를 확인하려면 DB에 메일을 직접 넣어야 한다(SMTP로 메일을 받는 기능은 SMTP 담당 범위다).
+
+## 문서 갱신 규칙
+
+- 명령을 추가하거나 동작을 바꾸는 PR에서 "지원 명령" 표와 "RFC 3501과 다른 점" 표를 함께 고친다.
+- 명령별 상세 설명과 응답 예시는 각 실행 클래스의 Javadoc에 있다. 이 문서에는 옮겨 적지 않는다.
