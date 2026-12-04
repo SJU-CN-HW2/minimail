@@ -28,6 +28,7 @@ public class ImapSequenceSetResolver {
   /**
    * 번호 집합을 메시지 번호 목록으로 풀기 - 오름차순, 중복 없음
    * 문법이 틀리거나 번호가 1 ~ 메시지 수를 벗어나면 BAD 응답 (메시지가 하나도 없는 메일함은 항상 BAD)
+   * 클라이언트가 보낸 메일 번호 표기 문자열 1:3,5, * 을 서버가 쓰는 메시지 번호 목록 [1, 2, 3, 5] 으로 변환
    */
   public List<Integer> resolve(String sequenceSet, int messageCount) {
     Set<Integer> messageNumbers = new TreeSet<>();
