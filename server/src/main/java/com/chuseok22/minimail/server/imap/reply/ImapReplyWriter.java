@@ -73,6 +73,14 @@ public class ImapReplyWriter {
   }
 
   /**
+   * FETCH 응답 한 줄 전송 - 메시지 번호 하나의 요청한 항목별 값
+   * {@code * 1 FETCH (FLAGS (\Seen) UID 1)}
+   */
+  public void fetch(Session session, int messageNumber, String fetchValues) {
+    untagged(session, messageNumber + " FETCH (" + fetchValues + ")");
+  }
+
+  /**
    * LIST 응답 한 줄 전송 - 메일함 이름에는 계층이 없으므로 구분자는 NIL
    * {@code * LIST (\Noinferiors) NIL "INBOX"}
    */
