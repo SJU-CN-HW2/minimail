@@ -44,7 +44,7 @@ public class ImapReplyWriter {
 
   /**
    * 플래그 목록 문자열 만들기 - 설정된 플래그만 나열하고 하나도 없으면 빈 괄호
-   * ex) (\\Seen \\Deleted) / ()
+   * ex) (\Seen \Deleted) / ()
    */
   public String flagList(boolean seen, boolean deleted) {
     List<String> flags = new ArrayList<>();
