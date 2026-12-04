@@ -11,6 +11,7 @@ import com.chuseok22.minimail.server.imap.executor.fetch.ImapFetchExecutor;
 import com.chuseok22.minimail.server.imap.executor.list.ImapListExecutor;
 import com.chuseok22.minimail.server.imap.executor.select.ImapSelectExecutor;
 import com.chuseok22.minimail.server.imap.executor.status.ImapStatusExecutor;
+import com.chuseok22.minimail.server.imap.executor.store.ImapStoreExecutor;
 import com.chuseok22.minimail.server.imap.reply.ImapReplyStatus;
 import com.chuseok22.minimail.server.imap.reply.ImapReplyWriter;
 import com.chuseok22.minimail.server.imap.session.ImapSessionContext;
@@ -40,6 +41,7 @@ public class ImapHandler implements ProtocolHandler {
   private final ImapFetchExecutor imapFetchExecutor;
   private final ImapExpungeExecutor imapExpungeExecutor;
   private final ImapCloseExecutor imapCloseExecutor;
+  private final ImapStoreExecutor imapStoreExecutor;
   private final ImapSessionContext imapSessionContext = new ImapSessionContext();
 
   /**
@@ -85,6 +87,7 @@ public class ImapHandler implements ProtocolHandler {
       case FETCH -> imapFetchExecutor.execute(session, imapSessionContext, command);
       case EXPUNGE -> imapExpungeExecutor.execute(session, imapSessionContext, command);
       case CLOSE -> imapCloseExecutor.execute(session, imapSessionContext, command);
+      case STORE -> imapStoreExecutor.execute(session, imapSessionContext, command);
       // TODO: 명령이 추가되면 case 추가하여 구현
       default -> throw new MailServerException(ServerErrorCode.IMAP_UNSUPPORTED_COMMAND);
     }
@@ -94,7 +97,7 @@ public class ImapHandler implements ProtocolHandler {
    * 오류를 IMAP 응답으로 번역
    * 1. 소켓 오류 - 연결이 이미 깨졌으므로 응답하지 않고 던짐
    * 2. 문법 오류 & 지원하지 않는 명령 & 맞지 않는 상태 - Client 잘못이므로 BAD 응답
-   * 3. 로그인 실패 & 지원하지 않는 LIST reference & 지원하지 않는 FETCH 항목 & 읽기 전용 메일함 변경 & 없는 메일함 - 문법은 맞지만 처리하지 못했으므로 NO 응답
+   * 3. 로그인 실패 & 지원하지 않는 LIST reference & 지원하지 않는 FETCH 항목 & 읽기 전용 메일함 변경 & 지원하지 않는 플래그 & 없는 메일함 - 문법은 맞지만 처리하지 못했으므로 NO 응답
    * 4. 그 외 오류 - Client 에는 내부 정보 없이 NO
    */
   private void respondToFailure(Session session, String tag, MailServerException exception) {
@@ -105,7 +108,7 @@ public class ImapHandler implements ProtocolHandler {
         log.warn("IMAP 로그인 실패");
         ImapReplyWriter.tagged(session, tag, ImapReplyStatus.NO, exception.getMessage());
       }
-      case IMAP_UNSUPPORTED_LIST_REFERENCE, IMAP_UNSUPPORTED_FETCH_ITEM, IMAP_MAILBOX_READ_ONLY, MAILBOX_NOT_FOUND -> ImapReplyWriter.tagged(session, tag, ImapReplyStatus.NO, exception.getMessage());
+      case IMAP_UNSUPPORTED_LIST_REFERENCE, IMAP_UNSUPPORTED_FETCH_ITEM, IMAP_MAILBOX_READ_ONLY, IMAP_UNSUPPORTED_FLAG, MAILBOX_NOT_FOUND -> ImapReplyWriter.tagged(session, tag, ImapReplyStatus.NO, exception.getMessage());
       default -> {
         GlobalExceptionHandler.handle(exception);
         ImapReplyWriter.tagged(session, tag, ImapReplyStatus.NO, ServerErrorCode.INTERNAL_ERROR.getErrorMessage());
