@@ -65,6 +65,14 @@ public class ImapReplyWriter {
   }
 
   /**
+   * 메일이 지워졌음을 알리는 응답 전송 - 그 번호 뒤의 메일 번호는 하나씩 당겨짐
+   * {@code * 4 EXPUNGE}
+   */
+  public void expunge(Session session, int messageNumber) {
+    untagged(session, messageNumber + " EXPUNGE");
+  }
+
+  /**
    * STATUS 응답 전송 - 요청한 항목별 값
    * {@code * STATUS "INBOX" (MESSAGES 3 UIDNEXT 4)}
    */
