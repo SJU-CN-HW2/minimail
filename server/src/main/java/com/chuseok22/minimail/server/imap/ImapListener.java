@@ -3,6 +3,7 @@ package com.chuseok22.minimail.server.imap;
 import com.chuseok22.minimail.server.config.ServerConfig;
 import com.chuseok22.minimail.server.imap.command.ImapCommandParser;
 import com.chuseok22.minimail.server.imap.executor.close.ImapCloseExecutor;
+import com.chuseok22.minimail.server.imap.executor.copy.ImapCopyExecutor;
 import com.chuseok22.minimail.server.imap.executor.expunge.ImapExpungeExecutor;
 import com.chuseok22.minimail.server.imap.executor.fetch.ImapFetchExecutor;
 import com.chuseok22.minimail.server.imap.executor.list.ImapListExecutor;
@@ -31,11 +32,12 @@ public class ImapListener {
     ImapExpungeExecutor imapExpungeExecutor = new ImapExpungeExecutor(mailRepository);
     ImapCloseExecutor imapCloseExecutor = new ImapCloseExecutor(mailRepository);
     ImapStoreExecutor imapStoreExecutor = new ImapStoreExecutor(mailRepository);
+    ImapCopyExecutor imapCopyExecutor = new ImapCopyExecutor(mailboxRepository, mailRepository);
     TcpServer tcpServer = new TcpServer(
       ServerProtocol.IMAP.name(),
       ServerProtocol.IMAP.port(serverConfig),
       ServerProtocol.IMAP.getReadTimeoutMilliseconds(),
-      () -> new ImapHandler(imapCommandParser, memberRepository, imapListExecutor, imapSelectExecutor, imapStatusExecutor, imapFetchExecutor, imapExpungeExecutor, imapCloseExecutor, imapStoreExecutor)
+      () -> new ImapHandler(imapCommandParser, memberRepository, imapListExecutor, imapSelectExecutor, imapStatusExecutor, imapFetchExecutor, imapExpungeExecutor, imapCloseExecutor, imapStoreExecutor, imapCopyExecutor)
     );
     tcpServer.start();
     return tcpServer;
