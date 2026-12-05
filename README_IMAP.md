@@ -109,6 +109,12 @@ A1 OK [READ-WRITE] SELECT completed
 | 변화 알림 | `NOOP`과 명령 사이에 다른 세션의 변경을 알리지 않는다 |
 | `LIST` | reference가 비어 있지 않으면 `NO`. 메일함 계층 없음 |
 | 지원하지 않는 플래그 | `STORE`에서 `\Seen`, `\Deleted` 밖의 플래그는 명령 전체를 `NO`로 거절한다. RFC는 이 경우 변경을 무시하거나 그 세션 동안만 저장하도록 한다(§7.1 `PERMANENTFLAGS`) |
+| 태그 문자 | 태그는 `[A-Za-z0-9._-]`만 받는다. RFC는 `+`를 뺀 ASTRING-CHAR 전체를 허용한다. 그 밖의 문자(`a#1`, `a:1`)가 든 태그는 태그 없는 `* BAD`로 답한다 |
+| 관대한 입력 | 앞 공백, 탭 구분, 번호의 앞자리 0(`FETCH 01`), 따옴표 문자열이 atom·괄호 자리에 오는 입력(`"NOOP"`)을 `OK`로 받는다. RFC는 `BAD` |
+| `FETCH` 항목 괄호 | 항목 안에 괄호가 있으면 `BODY[HEADER.FIELDS (…)]`는 `BAD`, `FETCH 1 ((FLAGS))`는 `NO`로 답한다 |
+| 문법 오류 `SELECT` | 인자가 틀린 `SELECT`·`EXAMINE`은 `BAD`로 거절하고 이전에 선택한 메일함을 유지한다 |
+| 긴 줄 | 한 줄이 65,536바이트를 넘으면 응답 없이 연결을 끊는다(공통 `Session` 동작) |
+| 로그 | 클라이언트 문법 오류도 ERROR로 기록한다(`ImapCommandParser`) |
 | 오류 문구 | 한국어 |
 
 ## 코드 구조
