@@ -26,6 +26,7 @@ import lombok.extern.slf4j.Slf4j;
  * - 복사본은 대상 메일함의 새 UID를 받고, 본문·수신 시각·플래그는 원본 그대로
  * - 여러 메일은 전부 복사되거나 전부 복사되지 않음 (중간에 실패하면 대상 메일함은 복사 전 상태로 돌아감)
  * - 대상 메일함이 없으면 NO - 이 서버는 메일함을 만들 수 없으므로 [TRYCREATE] 는 붙이지 않음
+ * - 지금 선택한 메일함으로 복사하면 복사본이 이 세션의 메일 목록 끝에 붙고 * n EXISTS 로 새 메시지 수를 알림
  * C: A1 COPY 2:4 Trash
  * S: A1 OK COPY completed
  * 번호가 범위를 벗어나거나 형식이 틀리면 -> S: A1 BAD IMAP 명령어에 오류가 있습니다
@@ -74,7 +75,14 @@ public class ImapCopyExecutor {
 
     // 복사할 메일이 있을 때만 - 한 트랜잭션으로 전부 복사
     if (!mailIds.isEmpty()) {
-      mailRepository.copyAll(mailIds, targetMailbox.id());
+      List<Mail> copies = mailRepository.copyAll(mailIds, targetMailbox.id());
+      // 지금 선택한 메일함으로 복사했으면 복사본을 이 세션의 UID 목록 끝에 붙이고 새 메시지 수를 알림
+      if (targetMailbox.id().equals(sessionContext.getMailbox().id())) {
+        List<Long> updatedUids = new ArrayList<>(uids);
+        copies.forEach(copy -> updatedUids.add(copy.uid()));
+        sessionContext.updateUids(updatedUids);
+        ImapReplyWriter.exists(session, updatedUids.size());
+      }
     }
     ImapReplyWriter.completed(session, command);
   }
