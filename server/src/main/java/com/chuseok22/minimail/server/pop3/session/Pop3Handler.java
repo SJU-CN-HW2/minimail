@@ -70,6 +70,7 @@ public class Pop3Handler implements ProtocolHandler {
       case DELE -> delete(session, request);
       case RSET -> reset(session);
       case UIDL -> uniqueIdListing(session, request);
+      case NOOP -> noop(session);
       case QUIT -> quit(session);
     }
   }
@@ -77,12 +78,12 @@ public class Pop3Handler implements ProtocolHandler {
   /**
    * 상태별 사용 가능 명령
    * - AUTHORIZATION(로그인 전): USER, PASS, QUIT
-   * - TRANSACTION(로그인 후): STAT, LIST, RETR, DELE, RSET, UIDL, QUIT
+   * - TRANSACTION(로그인 후): STAT, LIST, RETR, DELE, RSET, UIDL, NOOP, QUIT
    */
   private boolean isAllowed(Pop3Command command) {
     return switch (command) {
       case USER, PASS -> state == Pop3State.AUTHORIZATION;
-      case STAT, LIST, RETR, DELE, RSET, UIDL -> state == Pop3State.TRANSACTION;
+      case STAT, LIST, RETR, DELE, RSET, UIDL, NOOP -> state == Pop3State.TRANSACTION;
       case QUIT -> state == Pop3State.AUTHORIZATION || state == Pop3State.TRANSACTION;
     };
   }
@@ -218,7 +219,16 @@ public class Pop3Handler implements ProtocolHandler {
   }
 
   /**
-   * QUIT: 로그인 상태면 UPDATE로 바꾸고 삭제 표시한 메일을 지운 뒤 연결 종료
+   * NOOP: 아무 일도 하지 않음 (연결이 살아 있는지 확인용)
+   * C: NOOP
+   * S: +OK
+   */
+  private void noop(Session session) {
+    session.writeLine(OK);
+  }
+
+  /**
+   * QUIT:로그인 상태면 UPDATE로 바꾸고 삭제 표시한 메일을 지운 뒤 연결 종료
    * C: QUIT
    * S: +OK Goodbye
    */

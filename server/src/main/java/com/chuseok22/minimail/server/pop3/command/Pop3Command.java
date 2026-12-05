@@ -23,6 +23,8 @@ public enum Pop3Command {
 
   UIDL("메일 번호와 고유 ID 목록을 본다"),
 
+  NOOP("아무 일도 하지 않고 +OK만 받는다"),
+
   QUIT("세션을 끝내고 삭제 표시한 메일을 지운다");
 
   private final String description;
