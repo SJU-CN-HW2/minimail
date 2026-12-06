@@ -45,6 +45,14 @@ public enum ServerErrorCode {
   /** 요청한 메일이 없는 경우. */
   MAIL_NOT_FOUND("메일을 찾을 수 없습니다"),
 
+  POP3_INVALID_COMMAND("지원하지 않거나 지금 쓸 수 없는 명령입니다"),
+
+  POP3_INVALID_ARGUMENT("명령 인자가 올바르지 않습니다"),
+
+  POP3_AUTHENTICATION_FAILED("로그인에 실패했습니다"),
+
+  POP3_MESSAGE_NOT_FOUND("없거나 이미 삭제 표시된 메일입니다"),
+
   /** 그 외 서버 내부 오류. */
   INTERNAL_ERROR("예상하지 못한 서버 오류가 발생했습니다");
 
