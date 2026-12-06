@@ -13,6 +13,8 @@ import com.chuseok22.minimail.server.mailbox.MailboxRepository;
 import com.chuseok22.minimail.server.member.JdbcMemberRepository;
 import com.chuseok22.minimail.server.member.MemberRepository;
 import com.chuseok22.minimail.server.network.TcpServer;
+import com.chuseok22.minimail.server.pop3.Pop3Listener;
+import com.chuseok22.minimail.server.smtp.SmtpListener;
 import com.zaxxer.hikari.HikariDataSource;
 import java.util.List;
 import lombok.AccessLevel;
@@ -51,6 +53,8 @@ public final class ServerMain {
 
       // 각 프로토콜마다 리스너 호출
       List<TcpServer> servers = List.of(
+        SmtpListener.start(config,memberRepository,mailboxRepository,mailRepository),
+        Pop3Listener.start(config,memberRepository,mailboxRepository,mailRepository,transactionManager),
         ImapListener.start(config, memberRepository, mailRepository, mailboxRepository)
       );
 
