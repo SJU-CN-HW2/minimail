@@ -1,7 +1,94 @@
 # Changelog
 
-**현재 버전:** 0.5.0  
-**마지막 업데이트:** 2026-12-06T12:37:18Z  
+**현재 버전:** 0.6.0  
+**마지막 업데이트:** 2026-12-06T12:38:03Z  
+
+---
+
+## [0.6.0] - 2026-12-06
+
+**✨ 기능**
+- 메일함_열기와_메일_읽기_명령_구현_SELECT_EXAMINE_STATUS_FETCH — UID 명령을 핸들러에 연결
+- 메일함_열기와_메일_읽기_명령_구현_SELECT_EXAMINE_STATUS_FETCH — UID 실행 클래스 ImapUidExecutor 추가
+- 메일함_열기와_메일_읽기_명령_구현_SELECT_EXAMINE_STATUS_FETCH — FETCH, STORE, COPY가 UID 모드로 실행되도록 변경
+- 메일함_열기와_메일_읽기_명령_구현_SELECT_EXAMINE_STATUS_FETCH — UID 집합 해석과 번호 집합 종류 enum 추가
+- 메일함_열기와_메일_읽기_명령_구현_SELECT_EXAMINE_STATUS_FETCH — COPY 명령을 핸들러에 연결
+- 메일함_열기와_메일_읽기_명령_구현_SELECT_EXAMINE_STATUS_FETCH — COPY 실행 클래스 ImapCopyExecutor 추가
+- 메일함_열기와_메일_읽기_명령_구현_SELECT_EXAMINE_STATUS_FETCH — 메일 여러 개를 한 트랜잭션으로 복사하는 copyAll 추가
+- 메일함_열기와_메일_읽기_명령_구현_SELECT_EXAMINE_STATUS_FETCH — STORE 명령을 핸들러에 연결
+- 메일함_열기와_메일_읽기_명령_구현_SELECT_EXAMINE_STATUS_FETCH — STORE 실행 클래스 ImapStoreExecutor 추가
+- 메일함_열기와_메일_읽기_명령_구현_SELECT_EXAMINE_STATUS_FETCH — STORE 플래그 변경 방식과 요청 모델 추가
+- 메일함_열기와_메일_읽기_명령_구현_SELECT_EXAMINE_STATUS_FETCH — 지원하지 않는 플래그 오류 코드 추가
+- 메일함_열기와_메일_읽기_명령_구현_SELECT_EXAMINE_STATUS_FETCH — EXPUNGE, CLOSE 명령을 핸들러에 연결
+- 메일함_열기와_메일_읽기_명령_구현_SELECT_EXAMINE_STATUS_FETCH — CLOSE 실행 클래스 ImapCloseExecutor 추가
+- 메일함_열기와_메일_읽기_명령_구현_SELECT_EXAMINE_STATUS_FETCH — EXPUNGE 실행 클래스 ImapExpungeExecutor 추가
+- 메일함_열기와_메일_읽기_명령_구현_SELECT_EXAMINE_STATUS_FETCH — EXPUNGE 응답 형식 추가
+- 메일함_열기와_메일_읽기_명령_구현_SELECT_EXAMINE_STATUS_FETCH — 읽기 전용 메일함 변경 거절과 세션 UID 목록 갱신 추가
+- 메일함_열기와_메일_읽기_명령_구현_SELECT_EXAMINE_STATUS_FETCH — FETCH 명령을 핸들러에 연결
+- 메일함_열기와_메일_읽기_명령_구현_SELECT_EXAMINE_STATUS_FETCH — FETCH 실행 클래스 ImapFetchExecutor 추가
+- 메일함_열기와_메일_읽기_명령_구현_SELECT_EXAMINE_STATUS_FETCH — FETCH 응답 형식 추가
+- 메일함_열기와_메일_읽기_명령_구현_SELECT_EXAMINE_STATUS_FETCH — FETCH 데이터 항목 정의 추가
+- 메일함_열기와_메일_읽기_명령_구현_SELECT_EXAMINE_STATUS_FETCH — FETCH 메시지 번호 집합 해석 ImapSequenceSetResolver 추가
+- 메일함_열기와_메일_읽기_명령_구현_SELECT_EXAMINE_STATUS_FETCH — STATUS 명령을 핸들러에 연결
+- 메일함_열기와_메일_읽기_명령_구현_SELECT_EXAMINE_STATUS_FETCH — STATUS 실행 클래스 ImapStatusExecutor 추가
+- 메일함_열기와_메일_읽기_명령_구현_SELECT_EXAMINE_STATUS_FETCH — STATUS 응답 형식 추가
+- 메일함_열기와_메일_읽기_명령_구현_SELECT_EXAMINE_STATUS_FETCH — STATUS 조회 항목 enum ImapMailboxStatusItem 추가
+- 메일함_열기와_메일_읽기_명령_구현_SELECT_EXAMINE_STATUS_FETCH — SELECT·EXAMINE 명령을 핸들러에 연결
+- 메일함_열기와_메일_읽기_명령_구현_SELECT_EXAMINE_STATUS_FETCH — SELECT·EXAMINE 실행 클래스 ImapSelectExecutor 추가
+- 메일함_열기와_메일_읽기_명령_구현_SELECT_EXAMINE_STATUS_FETCH — 세션에 메일함 선택 상태와 로그인 상태 검증 추가
+- 메일함_열기와_메일_읽기_명령_구현_SELECT_EXAMINE_STATUS_FETCH — SELECT·EXAMINE 응답 형식과 상수 추가
+- IMAP_핵심_명령_구현_RFC_3501_부분_구현 — IMAP LIST 명령을 핸들러에 연결
+- IMAP_핵심_명령_구현_RFC_3501_부분_구현 — LIST 실행 클래스 ImapListExecutor 추가
+- IMAP_핵심_명령_구현_RFC_3501_부분_구현 — LIST 응답 형식과 오류 코드 추가
+- IMAP_핵심_명령_구현_RFC_3501_부분_구현 — ServerMain에서 IMAP 리스너 시작
+- IMAP_핵심_명령_구현_RFC_3501_부분_구현 — IMAP 리스너 ImapListener 추가
+- IMAP_핵심_명령_구현_RFC_3501_부분_구현 — IMAP LOGIN 명령 추가
+- IMAP_핵심_명령_구현_RFC_3501_부분_구현 — IMAP 세션 상태(ImapSessionState, ImapSessionContext) 추가
+- IMAP_핵심_명령_구현_RFC_3501_부분_구현 — 서버 프로토콜 목록 enum ServerProtocol 추가
+- IMAP_핵심_명령_구현_RFC_3501_부분_구현 — LOGIN용 IMAP 오류 코드(상태 오류, 로그인 실패) 추가
+- IMAP_핵심_명령_구현_RFC_3501_부분_구현 — IMAP 핸들러 ImapHandler 추가 (CAPABILITY, NOOP, LOGOUT)
+- IMAP_핵심_명령_구현_RFC_3501_부분_구현 — IMAP 명령 파서 ImapCommandParser 추가
+- IMAP_핵심_명령_구현_RFC_3501_부분_구현 — IMAP 응답 상수 ImapConstant 추가
+- IMAP_핵심_명령_구현_RFC_3501_부분_구현 — IMAP 명령 요청 모델 ImapCommand 추가
+- IMAP_핵심_명령_구현_RFC_3501_부분_구현 — IMAP 지원 명령 enum ImapCommandType 추가
+- IMAP_핵심_명령_구현_RFC_3501_부분_구현 — IMAP 오류 코드 추가
+- IMAP_핵심_명령_구현_RFC_3501_부분_구현 — 문자열 null 및 공백 검사 유틸 StringUtils 추가
+
+**🐛 수정**
+- 메일함_열기와_메일_읽기_명령_구현_SELECT_EXAMINE_STATUS_FETCH — 선택한 메일함으로 COPY하면 EXISTS를 알리고 복사본을 세션 목록에 반영
+- 메일함_열기와_메일_읽기_명령_구현_SELECT_EXAMINE_STATUS_FETCH — 줄 끝 없이 끊긴 마지막 줄을 명령으로 실행하지 않고 버리도록 변경
+- 메일함_열기와_메일_읽기_명령_구현_SELECT_EXAMINE_STATUS_FETCH — 세션 UID 목록을 복사해 보관하고 로그아웃 때 메일함 선택 해제
+
+**📝 문서**
+- README_IMAP.md의 RFC와 다른 점에 검증에서 확인한 차이 반영
+- README_IMAP.md에 선택한 메일함으로 COPY할 때의 EXISTS 알림 반영
+- README_IMAP.md에 UID 반영
+- README_IMAP.md에 COPY 반영
+- README_IMAP.md에 STORE 반영
+- README_IMAP.md 코드 구조를 명령별 패키지 기준으로 수정
+- flagList 주석 예시의 역슬래시 정정
+- ImapSequenceSetResolver 변환 설명 주석 추가
+- README_IMAP.md에 EXPUNGE, CLOSE 반영
+- IMAP 구현 범위 문서 README_IMAP.md 추가
+- SELECT 응답 예시와 오류 번역 주석 정정
+- 테스트 코드 추적 제외에 맞춰 테스트 규칙 문서 수정
+- ImapCommandType 명령어별 설명 주석 추가
+- IMAP 주석 오타 수정
+
+**♻️ 리팩토링**
+- 메일함_열기와_메일_읽기_명령_구현_SELECT_EXAMINE_STATUS_FETCH — FETCH 플래그 목록 작성을 ImapReplyWriter로 공용화
+- 메일함_열기와_메일_읽기_명령_구현_SELECT_EXAMINE_STATUS_FETCH — IMAP 실행 클래스를 명령별 패키지로 분리
+- 메일함_열기와_메일_읽기_명령_구현_SELECT_EXAMINE_STATUS_FETCH — IMAP 패키지 구조 재편
+- 메일함_열기와_메일_읽기_명령_구현_SELECT_EXAMINE_STATUS_FETCH — LIST가 공용 로그인 상태 검증을 쓰도록 변경
+- IMAP_핵심_명령_구현_RFC_3501_부분_구현 — 응답 작성을 reply 패키지로 분리
+- IMAP_핵심_명령_구현_RFC_3501_부분_구현 — 세션 상태 검증이 여러 상태를 받도록 확장
+- IMAP_핵심_명령_구현_RFC_3501_부분_구현 — 인자 개수 검증을 ImapCommand에 추가
+- IMAP_핵심_명령_구현_RFC_3501_부분_구현 — Mailbox record 서식 정리
+- IMAP_핵심_명령_구현_RFC_3501_부분_구현 — INBOX 이름을 MailboxConstant로 분리
+- IMAP_핵심_명령_구현_RFC_3501_부분_구현 — imap 패키지를 command와 session으로 분리
+
+**🔧 변경사항**
+- 테스트 코드를 git 추적에서 제외
 
 ---
 
