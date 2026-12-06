@@ -22,6 +22,12 @@ public enum ClientErrorCode {
   /** 포트 설정 값이 허용 범위를 벗어난 경우. 인자: 설정 키 이름, 최소 포트, 최대 포트. */
   CONFIGURATION_PORT_OUT_OF_RANGE("%s 값이 포트 범위(%d~%d)를 벗어났습니다"),
 
+  // POP3
+  /** POP3 서버에 연결하지 못했거나 통신 중 연결이 끊긴 경우. */
+  POP3_CONNECTION_FAILED("POP3 서버와 통신하지 못했습니다"),
+
+  /** POP3 서버가 +OK 대신 -ERR 등 다른 응답을 보낸 경우. 인자: 서버 응답 한 줄. */
+  POP3_ERROR_REPLY("POP3 서버가 요청을 거절했습니다: %s");
   // 연결
   /** 서버에 연결하지 못했거나 통신 중 연결이 끊긴 경우. */
   SERVER_CONNECTION_FAILED("서버와 통신하지 못했습니다"),
