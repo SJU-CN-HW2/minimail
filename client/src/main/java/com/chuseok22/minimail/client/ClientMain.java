@@ -2,6 +2,7 @@ package com.chuseok22.minimail.client;
 
 import com.chuseok22.minimail.client.common.MailClientException;
 import com.chuseok22.minimail.client.config.ClientConfig;
+import com.chuseok22.minimail.client.imap.ImapConsole;
 import com.chuseok22.minimail.client.smtp.SmtpConsole;
 import java.nio.charset.StandardCharsets;
 import java.util.Scanner;
@@ -15,6 +16,7 @@ public final class ClientMain {
   private static final int FAILURE_EXIT_CODE = 1;
 
   private static final String MENU_SMTP = "1";
+  private static final String MENU_IMAP = "3";
   private static final String MENU_EXIT = "0";
 
   public static void main(String[] arguments) {
@@ -35,6 +37,7 @@ public final class ClientMain {
     while (true) {
       System.out.println();
       System.out.println(MENU_SMTP + ". 메일 보내기 (SMTP)");
+      System.out.println(MENU_IMAP + ". 메일함 열기 (IMAP)");
       System.out.println(MENU_EXIT + ". 종료");
       System.out.print("선택: ");
       if (!scanner.hasNextLine()) {
@@ -44,6 +47,7 @@ public final class ClientMain {
       try {
         switch (choice) {
           case MENU_SMTP -> new SmtpConsole(scanner).run(config);
+          case MENU_IMAP -> new ImapConsole(scanner).run(config);
           case MENU_EXIT -> {
             return;
           }
