@@ -47,7 +47,10 @@ public class Session {
         throw new MailServerException(ServerErrorCode.TCP_CONNECTION_FAILED);
       }
     }
-    return buffer.size() > 0 ? decodeWithoutCarriageReturn(buffer.toByteArray()) : null;
+    if (buffer.size() > 0) {
+      log.warn("줄 끝(CRLF) 없이 연결이 끊겨 미완성 줄을 버립니다. bytes={}", buffer.size());
+    }
+    return null;
   }
 
   public byte[] readBytes(int length) {

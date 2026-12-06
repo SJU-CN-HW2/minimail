@@ -47,4 +47,14 @@ public interface MailRepository {
    *     MAILBOX_NOT_FOUND}, 원본이 없으면 {@code MAIL_NOT_FOUND}
    */
   Mail copy(UUID mailId, UUID targetMailboxId);
+
+  /**
+   * 메일 여러 개를 대상 메일함으로 복사한다. 전체가 한 트랜잭션이라 중간에 실패하면 모두 복사 전 상태로 돌아간다. 복사본은 {@code
+   * mailIds} 순서대로 대상 메일함에서 새 UID를 받고, 본문, 크기, 수신 시각, 플래그는 원본 그대로다. 빈 목록이면 아무것도 하지 않는다.
+   *
+   * @return 만들어진 복사본 (요청 순서)
+   * @throws com.chuseok22.minimail.server.common.MailServerException 대상 메일함이 없으면 {@code
+   *     MAILBOX_NOT_FOUND}, 원본이 하나라도 없으면 {@code MAIL_NOT_FOUND}
+   */
+  List<Mail> copyAll(List<UUID> mailIds, UUID targetMailboxId);
 }
