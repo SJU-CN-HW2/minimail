@@ -1,7 +1,7 @@
 # minimail
 
 <!-- AUTO-VERSION-SECTION: DO NOT EDIT MANUALLY -->
-## 최신 버전 : v0.7.0 (2026-12-06)
+## 최신 버전 : v0.8.0 (2026-12-06)
 
 ## 프로젝트 개요
 
