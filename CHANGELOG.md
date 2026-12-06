@@ -1,7 +1,19 @@
 # Changelog
 
-**현재 버전:** 0.7.0  
-**마지막 업데이트:** 2026-12-06T12:45:39Z  
+**현재 버전:** 0.8.0  
+**마지막 업데이트:** 2026-12-06T16:14:50Z  
+
+---
+
+## [0.8.0] - 2026-12-06
+
+**✨ 기능**
+- Java_IMAP_클라이언트_구현 — ClientMain 메뉴에 IMAP 연결
+- Java_IMAP_클라이언트_구현 — IMAP 직접 입력 콘솔 ImapConsole 추가
+- Java_IMAP_클라이언트_구현 — IMAP 연결 ImapConnection과 응답 모델 추가
+
+**🐛 수정**
+- Java_IMAP_클라이언트_구현 — ClientErrorCode enum 문법 오류를 고치고 IMAP 클라이언트용 오류 코드와 공용 출력 ExchangePrinter 추가
 
 ---
 

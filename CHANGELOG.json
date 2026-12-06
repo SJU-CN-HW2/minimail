@@ -1,13 +1,39 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-06T12:45:39Z",
-    "currentVersion": "0.7.0",
+    "lastUpdated": "2026-12-06T16:14:50Z",
+    "currentVersion": "0.8.0",
     "projectTypes": [
       "basic"
     ],
-    "totalReleases": 12
+    "totalReleases": 13
   },
   "releases": [
+    {
+      "version": "0.8.0",
+      "project_types": [
+        "basic"
+      ],
+      "date": "2026-12-06",
+      "pr_number": null,
+      "raw_summary": "### ✨ 기능\n- Java_IMAP_클라이언트_구현 — ClientMain 메뉴에 IMAP 연결\n- Java_IMAP_클라이언트_구현 — IMAP 직접 입력 콘솔 ImapConsole 추가\n- Java_IMAP_클라이언트_구현 — IMAP 연결 ImapConnection과 응답 모델 추가\n\n### 🐛 수정\n- Java_IMAP_클라이언트_구현 — ClientErrorCode enum 문법 오류를 고치고 IMAP 클라이언트용 오류 코드와 공용 출력 ExchangePrinter 추가",
+      "parsed_changes": {
+        "feat": {
+          "title": "✨ 기능",
+          "items": [
+            "Java_IMAP_클라이언트_구현 — ClientMain 메뉴에 IMAP 연결",
+            "Java_IMAP_클라이언트_구현 — IMAP 직접 입력 콘솔 ImapConsole 추가",
+            "Java_IMAP_클라이언트_구현 — IMAP 연결 ImapConnection과 응답 모델 추가"
+          ]
+        },
+        "fix": {
+          "title": "🐛 수정",
+          "items": [
+            "Java_IMAP_클라이언트_구현 — ClientErrorCode enum 문법 오류를 고치고 IMAP 클라이언트용 오류 코드와 공용 출력 ExchangePrinter 추가"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "0.7.0",
       "project_types": [
