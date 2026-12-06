@@ -28,6 +28,17 @@ public enum ClientErrorCode {
 
   /** POP3 서버가 +OK 대신 -ERR 등 다른 응답을 보낸 경우. 인자: 서버 응답 한 줄. */
   POP3_ERROR_REPLY("POP3 서버가 요청을 거절했습니다: %s");
+  // 연결
+  /** 서버에 연결하지 못했거나 통신 중 연결이 끊긴 경우. */
+  SERVER_CONNECTION_FAILED("서버와 통신하지 못했습니다"),
+
+  // 입력
+  /** 사용자가 입력한 값이 비었거나 형식이 틀린 경우. 인자: 입력 항목 이름. */
+  INVALID_INPUT("%s 입력이 올바르지 않습니다"),
+
+  // SMTP
+  /** SMTP 서버가 기대한 응답 코드 대신 다른 응답을 보낸 경우. 인자: 서버 응답 한 줄. */
+  SMTP_UNEXPECTED_REPLY("SMTP 서버가 요청을 거절했습니다: %s");
 
   private final String errorMessage;
 }
