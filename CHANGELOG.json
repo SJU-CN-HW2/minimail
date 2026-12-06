@@ -1,13 +1,31 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-06T12:40:08Z",
-    "currentVersion": "0.6.1",
+    "lastUpdated": "2026-12-06T12:45:39Z",
+    "currentVersion": "0.7.0",
     "projectTypes": [
       "basic"
     ],
-    "totalReleases": 11
+    "totalReleases": 12
   },
   "releases": [
+    {
+      "version": "0.7.0",
+      "project_types": [
+        "basic"
+      ],
+      "date": "2026-12-06",
+      "pr_number": null,
+      "raw_summary": "### ✨ 기능\n- add SMTP and POP3 listeners to ServerMain",
+      "parsed_changes": {
+        "feat": {
+          "title": "✨ 기능",
+          "items": [
+            "add SMTP and POP3 listeners to ServerMain"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "0.6.1",
       "project_types": [
