@@ -106,6 +106,31 @@ public class ImapReplyWriter {
   }
 
   /**
+   * literal 이 붙은 FETCH 응답 전송 - 일반 항목 뒤에 literal 을 차례로 붙임
+   * 1. 첫 줄: * n FETCH (일반 항목 이름 {바이트수}
+   * 2. literal 내용을 줄마다 전송 (내용이 CRLF 로 끝나므로 보낸 바이트 합 = {바이트수})
+   * 3. 다음 literal 은 " 이름 {바이트수}" 줄로 시작, 끝에 ")" 한 줄
+   * {@code * 1 FETCH (FLAGS (\Seen) BODY[] {25}}
+   */
+  public void fetchWithLiterals(Session session, int messageNumber, String fetchValues, List<ImapLiteral> literals) {
+    String prefix = ImapConstant.IMAP_UNTAGGED + " " + messageNumber + " FETCH (" + (fetchValues.isEmpty() ? "" : fetchValues + " ");
+    for (ImapLiteral literal : literals) {
+      session.writeLine(prefix + literal.name() + " {" + literal.content().length + "}");
+      literal.lines().forEach(session::writeLine);
+      prefix = " ";
+    }
+    session.writeLine(")");
+  }
+
+  /**
+   * literal 을 받을 준비가 됐음을 알리는 계속 응답 전송
+   * {@code + Ready for literal data}
+   */
+  public void continuation(Session session, String text) {
+    session.writeLine(ImapConstant.IMAP_CONTINUATION + " " + text);
+  }
+
+  /**
    * LIST 응답 한 줄 전송 - 메일함 이름에는 계층이 없으므로 구분자는 NIL
    * {@code * LIST (\Noinferiors) NIL "INBOX"}
    */
