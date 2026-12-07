@@ -2,11 +2,13 @@ package com.chuseok22.minimail.server.imap;
 
 import com.chuseok22.minimail.server.config.ServerConfig;
 import com.chuseok22.minimail.server.imap.command.ImapCommandParser;
+import com.chuseok22.minimail.server.imap.executor.append.ImapAppendExecutor;
 import com.chuseok22.minimail.server.imap.executor.close.ImapCloseExecutor;
 import com.chuseok22.minimail.server.imap.executor.copy.ImapCopyExecutor;
 import com.chuseok22.minimail.server.imap.executor.expunge.ImapExpungeExecutor;
 import com.chuseok22.minimail.server.imap.executor.fetch.ImapFetchExecutor;
 import com.chuseok22.minimail.server.imap.executor.list.ImapListExecutor;
+import com.chuseok22.minimail.server.imap.executor.noop.ImapNoopExecutor;
 import com.chuseok22.minimail.server.imap.executor.select.ImapSelectExecutor;
 import com.chuseok22.minimail.server.imap.executor.status.ImapStatusExecutor;
 import com.chuseok22.minimail.server.imap.executor.store.ImapStoreExecutor;
@@ -35,11 +37,13 @@ public class ImapListener {
     ImapStoreExecutor imapStoreExecutor = new ImapStoreExecutor(mailRepository);
     ImapCopyExecutor imapCopyExecutor = new ImapCopyExecutor(mailboxRepository, mailRepository);
     ImapUidExecutor imapUidExecutor = new ImapUidExecutor(imapFetchExecutor, imapStoreExecutor, imapCopyExecutor);
+    ImapAppendExecutor imapAppendExecutor = new ImapAppendExecutor(mailboxRepository, mailRepository);
+    ImapNoopExecutor imapNoopExecutor = new ImapNoopExecutor(mailRepository);
     TcpServer tcpServer = new TcpServer(
       ServerProtocol.IMAP.name(),
       ServerProtocol.IMAP.port(serverConfig),
       ServerProtocol.IMAP.getReadTimeoutMilliseconds(),
-      () -> new ImapHandler(imapCommandParser, memberRepository, imapListExecutor, imapSelectExecutor, imapStatusExecutor, imapFetchExecutor, imapExpungeExecutor, imapCloseExecutor, imapStoreExecutor, imapCopyExecutor, imapUidExecutor)
+      () -> new ImapHandler(imapCommandParser, memberRepository, imapListExecutor, imapSelectExecutor, imapStatusExecutor, imapFetchExecutor, imapExpungeExecutor, imapCloseExecutor, imapStoreExecutor, imapCopyExecutor, imapUidExecutor, imapAppendExecutor, imapNoopExecutor)
     );
     tcpServer.start();
     return tcpServer;

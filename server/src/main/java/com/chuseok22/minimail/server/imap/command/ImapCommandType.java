@@ -38,6 +38,8 @@ public enum ImapCommandType {
   COPY,
   // FETCH, STORE, COPY를 메시지 번호 대신 UID로 실행한다
   UID,
+  // 메일 한 통을 메일함에 넣는다 (본문은 literal {n} 으로 받는다)
+  APPEND,
   ;
 
   public static ImapCommandType from(String input) {

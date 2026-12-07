@@ -5,11 +5,13 @@ import com.chuseok22.minimail.server.common.MailServerException;
 import com.chuseok22.minimail.server.common.ServerErrorCode;
 import com.chuseok22.minimail.server.imap.command.ImapCommand;
 import com.chuseok22.minimail.server.imap.command.ImapCommandParser;
+import com.chuseok22.minimail.server.imap.executor.append.ImapAppendExecutor;
 import com.chuseok22.minimail.server.imap.executor.close.ImapCloseExecutor;
 import com.chuseok22.minimail.server.imap.executor.copy.ImapCopyExecutor;
 import com.chuseok22.minimail.server.imap.executor.expunge.ImapExpungeExecutor;
 import com.chuseok22.minimail.server.imap.executor.fetch.ImapFetchExecutor;
 import com.chuseok22.minimail.server.imap.executor.list.ImapListExecutor;
+import com.chuseok22.minimail.server.imap.executor.noop.ImapNoopExecutor;
 import com.chuseok22.minimail.server.imap.executor.select.ImapSelectExecutor;
 import com.chuseok22.minimail.server.imap.executor.status.ImapStatusExecutor;
 import com.chuseok22.minimail.server.imap.executor.store.ImapStoreExecutor;
@@ -46,6 +48,8 @@ public class ImapHandler implements ProtocolHandler {
   private final ImapStoreExecutor imapStoreExecutor;
   private final ImapCopyExecutor imapCopyExecutor;
   private final ImapUidExecutor imapUidExecutor;
+  private final ImapAppendExecutor imapAppendExecutor;
+  private final ImapNoopExecutor imapNoopExecutor;
   private final ImapSessionContext imapSessionContext = new ImapSessionContext();
 
   /**
@@ -82,7 +86,7 @@ public class ImapHandler implements ProtocolHandler {
   private void execute(Session session, ImapCommand command) {
     switch (command.commandType()) {
       case CAPABILITY -> capability(session, command);
-      case NOOP -> noop(session, command);
+      case NOOP -> imapNoopExecutor.execute(session, imapSessionContext, command);
       case LOGOUT -> logout(session, command);
       case LOGIN -> login(session, command);
       case LIST -> imapListExecutor.execute(session, imapSessionContext, command);
@@ -94,6 +98,7 @@ public class ImapHandler implements ProtocolHandler {
       case STORE -> imapStoreExecutor.execute(session, imapSessionContext, command);
       case COPY -> imapCopyExecutor.execute(session, imapSessionContext, command);
       case UID -> imapUidExecutor.execute(session, imapSessionContext, command);
+      case APPEND -> imapAppendExecutor.execute(session, imapSessionContext, command);
       // TODO: 명령이 추가되면 case 추가하여 구현
       default -> throw new MailServerException(ServerErrorCode.IMAP_UNSUPPORTED_COMMAND);
     }
@@ -103,7 +108,7 @@ public class ImapHandler implements ProtocolHandler {
    * 오류를 IMAP 응답으로 번역
    * 1. 소켓 오류 - 연결이 이미 깨졌으므로 응답하지 않고 던짐
    * 2. 문법 오류 & 지원하지 않는 명령 & 맞지 않는 상태 - Client 잘못이므로 BAD 응답
-   * 3. 로그인 실패 & 지원하지 않는 LIST reference & 지원하지 않는 FETCH 항목 & 읽기 전용 메일함 변경 & 지원하지 않는 플래그 & 없는 메일함 - 문법은 맞지만 처리하지 못했으므로 NO 응답
+   * 3. 로그인 실패 & 지원하지 않는 LIST reference & 지원하지 않는 FETCH 항목 & 읽기 전용 메일함 변경 & 지원하지 않는 플래그 & 없는 메일함 & APPEND 크기 초과 - 문법은 맞지만 처리하지 못했으므로 NO 응답
    * 4. 그 외 오류 - Client 에는 내부 정보 없이 NO
    */
   private void respondToFailure(Session session, String tag, MailServerException exception) {
@@ -114,7 +119,7 @@ public class ImapHandler implements ProtocolHandler {
         log.warn("IMAP 로그인 실패");
         ImapReplyWriter.tagged(session, tag, ImapReplyStatus.NO, exception.getMessage());
       }
-      case IMAP_UNSUPPORTED_LIST_REFERENCE, IMAP_UNSUPPORTED_FETCH_ITEM, IMAP_MAILBOX_READ_ONLY, IMAP_UNSUPPORTED_FLAG, MAILBOX_NOT_FOUND -> ImapReplyWriter.tagged(session, tag, ImapReplyStatus.NO, exception.getMessage());
+      case IMAP_UNSUPPORTED_LIST_REFERENCE, IMAP_UNSUPPORTED_FETCH_ITEM, IMAP_MAILBOX_READ_ONLY, IMAP_UNSUPPORTED_FLAG, MAILBOX_NOT_FOUND, IMAP_APPEND_TOO_LARGE -> ImapReplyWriter.tagged(session, tag, ImapReplyStatus.NO, exception.getMessage());
       default -> {
         GlobalExceptionHandler.handle(exception);
         ImapReplyWriter.tagged(session, tag, ImapReplyStatus.NO, ServerErrorCode.INTERNAL_ERROR.getErrorMessage());
@@ -132,18 +137,6 @@ public class ImapHandler implements ProtocolHandler {
   private void capability(Session session, ImapCommand command) {
     command.requireArgumentCount(0);
     ImapReplyWriter.untagged(session, ImapConstant.IMAP_CAPABILITY_RESPONSE);
-    ImapReplyWriter.completed(session, command);
-  }
-
-  /**
-   * NOOP: 아무 일도 하지 않는 명령
-   * 1. 연결이 끊기지 않았는지 확인, 서버의 읽기 제한 시간을 늘리는 신호 (keepalive)
-   * 2. 서버가 응답하는 김에 메일함의 변화 (새 메일 도착, 다른 곳에서 삭제됨 등) 를 알려줄 수 있음 TODO: 현재는 변화 알림 구현 안되어있음
-   * C: A2 NOOP
-   * S: A2 OK NOOP completed
-   */
-  private void noop(Session session, ImapCommand command) {
-    command.requireArgumentCount(0);
     ImapReplyWriter.completed(session, command);
   }
 

@@ -52,7 +52,14 @@ public enum ClientErrorCode {
 
   // IMAP
   /** 서버의 IMAP 완료 응답을 해석하지 못한 경우. */
-  IMAP_RESPONSE_INVALID("서버 응답을 해석하지 못했습니다");
+  IMAP_RESPONSE_INVALID("서버 응답을 해석하지 못했습니다"),
+
+  /** 직접 입력한 명령에 서버가 literal 본문을 요구(+)한 경우. 본문을 보낼 수 없어 연결을 닫는다. */
+  IMAP_CONTINUATION_UNSUPPORTED("직접 입력에서는 literal({n})을 보낼 수 없어 연결을 닫았습니다"),
+
+  // 기타
+  /** 위의 어느 오류에도 해당하지 않는 예상 밖의 실패. */
+  UNEXPECTED_ERROR("예상하지 못한 오류가 발생했습니다");
 
   private final String errorMessage;
 }
