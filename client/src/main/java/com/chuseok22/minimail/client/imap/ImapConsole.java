@@ -61,7 +61,7 @@ public class ImapConsole {
   }
 
   /** 명령 하나를 보내고 응답을 받는 동안 줄마다 화면에 보여 준다. */
-  private ImapResponse exchange(
+  public static ImapResponse exchange(
       ImapConnection connection, String commandText, ExchangePrinter printer) {
     printer.printRequest(connection.send(commandText));
     ImapResponse response = connection.readResponse(printer::printResponse);

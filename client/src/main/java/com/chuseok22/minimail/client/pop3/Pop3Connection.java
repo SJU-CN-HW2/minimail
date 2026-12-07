@@ -40,10 +40,10 @@ public class Pop3Connection implements AutoCloseable {
    * C: DELE 1
    * S: +OK message 1 deleted
    */
-  public void command(String line) {
+  public String command(String line) {
     System.out.println("C: " + line);
     writeLine(line);
-    expectOk();
+    return expectOk();
   }
 
   /**
@@ -67,11 +67,12 @@ public class Pop3Connection implements AutoCloseable {
    * 접속 직후 인사말 확인에도 씀
    * S: +OK minimail POP3 ready
    */
-  public void expectOk() {
+  public String expectOk() {
       String line = readLine();
       if (!line.startsWith(OK)) {
           throw new MailClientException(ClientErrorCode.POP3_ERROR_REPLY, line);
       }
+      return line;
   }
 
   @Override
