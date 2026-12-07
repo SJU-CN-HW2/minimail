@@ -13,6 +13,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * IMAP 서버와의 TCP 연결 하나. 명령을 보내고 그 명령의 태그 완료 줄까지 응답을 읽는다. 화면과 입력은 모른다.
@@ -33,6 +35,8 @@ public final class ImapConnection implements AutoCloseable {
   private static final String TAG_PREFIX = "a";
   private static final String TAG_SEPARATOR = " ";
   private static final String LINE_TERMINATOR = "\r\n";
+  private static final String CONTINUATION_PREFIX = "+";
+  private static final Pattern LITERAL_PATTERN = Pattern.compile("\\{(\\d+)}$");
 
   private final Socket socket;
   private final BufferedReader reader;
@@ -90,7 +94,10 @@ public final class ImapConnection implements AutoCloseable {
    * 마지막으로 보낸 명령의 태그 완료 줄까지 응답을 읽는다. 줄을 하나 읽을 때마다 바로 {@code lineHandler} 에 넘겨, 중간에
    * 연결이 끊기거나 시간이 초과돼도 그때까지 받은 줄은 이미 화면에 나와 있다.
    *
-   * @throws MailClientException 연결이 닫히거나, 제한 시간이 지나거나, 완료 줄을 해석하지 못했을 때
+   * <p>줄이 {@code {n}} 으로 끝나면 뒤따르는 n바이트는 literal(메일 본문 등)이다. literal 안의 줄은 완료 줄로 보지 않는다.
+   * 서버가 {@code +} 계속 응답(literal 본문 요구)을 보내면 보낼 본문이 없으므로 연결을 닫고 예외를 던진다.
+   *
+   * @throws MailClientException 연결이 닫히거나, 제한 시간이 지나거나, 완료 줄을 해석하지 못했거나, 계속 응답을 받았을 때
    */
   public ImapResponse readResponse(Consumer<String> lineHandler) {
     String completionPrefix = pendingTag + TAG_SEPARATOR;
@@ -103,6 +110,88 @@ public final class ImapConnection implements AutoCloseable {
         return new ImapResponse(
             pendingTag, lines, parseStatus(line.substring(completionPrefix.length())));
       }
+      if (line.startsWith(CONTINUATION_PREFIX)) {
+        close();
+        throw new MailClientException(ClientErrorCode.IMAP_CONTINUATION_UNSUPPORTED);
+      }
+      readLiteralLines(line, lineHandler, lines);
+    }
+  }
+
+  /**
+   * literal 이 붙는 명령을 보낸다. {@code commandText} 뒤에 {@code {바이트수}} 를 붙여 보내고, 서버가 {@code +} 로 받을
+   * 준비를 알리면 본문과 줄 끝을 보낸 뒤 완료 줄까지 읽는다. 서버가 {@code +} 대신 바로 완료 줄(NO/BAD)을 보내면 본문을 보내지
+   * 않고 그 응답을 돌려준다.
+   *
+   * @param requestHandler 보낸 명령 줄과 본문의 줄을 하나씩 받는다
+   * @param lineHandler 받은 줄을 하나씩 받는다
+   */
+  public ImapResponse sendWithLiteral(
+      String commandText,
+      byte[] literal,
+      Consumer<String> requestHandler,
+      Consumer<String> lineHandler) {
+    requestHandler.accept(send(commandText + " {" + literal.length + "}"));
+    String completionPrefix = pendingTag + TAG_SEPARATOR;
+    while (true) {
+      String line = readOneLine();
+      lineHandler.accept(line);
+      if (line.startsWith(completionPrefix)) {
+        return new ImapResponse(
+            pendingTag, List.of(line), parseStatus(line.substring(completionPrefix.length())));
+      }
+      if (line.startsWith(CONTINUATION_PREFIX)) {
+        break;
+      }
+    }
+    writeBytes(literal);
+    writeBytes(LINE_TERMINATOR.getBytes(StandardCharsets.UTF_8));
+    literalLines(literal).forEach(requestHandler);
+    return readResponse(lineHandler);
+  }
+
+  /**
+   * 줄이 {@code {n}} 으로 끝나면 이어지는 literal 줄을 읽는다. 줄마다 UTF-8 바이트 수 + 2(줄 끝)를 더해 n 이상이 되면 끝낸다.
+   */
+  private void readLiteralLines(String line, Consumer<String> lineHandler, List<String> lines) {
+    Matcher matcher = LITERAL_PATTERN.matcher(line);
+    if (!matcher.find()) {
+      return;
+    }
+    long remainingBytes = parseLiteralLength(matcher.group(1));
+    while (remainingBytes > 0) {
+      String literalLine = readOneLine();
+      lineHandler.accept(literalLine);
+      lines.add(literalLine);
+      remainingBytes -=
+          literalLine.getBytes(StandardCharsets.UTF_8).length + LINE_TERMINATOR.length();
+    }
+  }
+
+  private static long parseLiteralLength(String digits) {
+    try {
+      return Long.parseLong(digits);
+    } catch (NumberFormatException exception) {
+      throw new MailClientException(ClientErrorCode.IMAP_RESPONSE_INVALID);
+    }
+  }
+
+  /** 보낸 literal 을 화면에 보여 줄 줄 목록. 마지막 줄 끝 뒤의 빈 조각은 뺀다. */
+  private static List<String> literalLines(byte[] literal) {
+    String text = new String(literal, StandardCharsets.UTF_8);
+    if (text.isEmpty()) {
+      return List.of();
+    }
+    List<String> parts = List.of(text.split(LINE_TERMINATOR, -1));
+    return text.endsWith(LINE_TERMINATOR) ? parts.subList(0, parts.size() - 1) : parts;
+  }
+
+  private void writeBytes(byte[] bytes) {
+    try {
+      writer.write(bytes);
+      writer.flush();
+    } catch (IOException exception) {
+      throw new MailClientException(ClientErrorCode.SERVER_CONNECTION_FAILED);
     }
   }
 

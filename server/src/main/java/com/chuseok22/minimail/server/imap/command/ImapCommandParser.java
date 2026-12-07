@@ -14,6 +14,8 @@ import lombok.extern.slf4j.Slf4j;
 public final class ImapCommandParser {
 
   private static final Pattern TAG_PATTERN = Pattern.compile("[ \\t]*([A-Za-z0-9._-]+)(?=[ \\t()]|$)");
+  // 줄 끝에서 뒤따르는 본문 바이트 수를 알리는 literal ex) {123}
+  private static final Pattern LITERAL_PATTERN = Pattern.compile("\\{\\d+}");
 
   /**
    * IMAP 클라이언트 명령을 분리
@@ -45,6 +47,12 @@ public final class ImapCommandParser {
 
     // Command 추출
     ImapCommandType commandType = ImapCommandType.from(tokens.get(1));
+
+    // 마지막 인자가 literal({n}) 이면 뒤에 본문 바이트가 따라옴 - APPEND 만 허용
+    if (commandType != ImapCommandType.APPEND && LITERAL_PATTERN.matcher(tokens.getLast()).matches()) {
+      log.warn("[IMAP]: literal 은 APPEND 에서만 쓸 수 있습니다 - 명령어: {}", line);
+      throw new MailServerException(ServerErrorCode.IMAP_INVALID_SYNTAX);
+    }
 
     return new ImapCommand(
       tag,
@@ -149,6 +157,12 @@ public final class ImapCommandParser {
           break;
         }
 
+        // 대괄호는 짝 ] 까지 (안의 공백·괄호 포함) 같은 토큰 ex) BODY.PEEK[HEADER.FIELDS (FROM SUBJECT)]
+        if (tokenCharacter == '[') {
+          index = findClosingBracket(command, index) + 1;
+          continue;
+        }
+
         // 일반 문자열 내부에서 허용되지 않는 문자 - 오류
         if (tokenCharacter == '"' || tokenCharacter == '\r' || tokenCharacter == '\n' || tokenCharacter == '\0') {
           log.error("IMAP 명령어 일반 문자열 내부 허용되지 않는 문자 - 문자열: {}, 오류 문자: {}", command, tokenCharacter);
@@ -163,6 +177,24 @@ public final class ImapCommandParser {
     }
 
     return tokens;
+  }
+
+  /**
+   * 여는 대괄호 위치부터 짝이 되는 ] 위치 찾기 (중첩 없음)
+   * ] 가 없거나 안에 줄바꿈·NUL 이 있으면 BAD
+   */
+  private int findClosingBracket(String command, int openIndex) {
+    for (int index = openIndex + 1; index < command.length(); index++) {
+      char bracketCharacter = command.charAt(index);
+      if (bracketCharacter == ']') {
+        return index;
+      }
+      if (bracketCharacter == '\r' || bracketCharacter == '\n' || bracketCharacter == '\0') {
+        break;
+      }
+    }
+    log.error("IMAP 명령어 대괄호 미종료 - 명령어: {}", command);
+    throw new MailServerException(ServerErrorCode.IMAP_INVALID_SYNTAX);
   }
 
   /**
