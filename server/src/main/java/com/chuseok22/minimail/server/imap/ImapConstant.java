@@ -8,6 +8,13 @@ public class ImapConstant {
   // 태그 없는 응답 접두어
   public static final String IMAP_UNTAGGED = "*";
 
+  // 계속 응답 접두어 - 클라이언트에게 literal 본문을 보내라고 알림
+  public static final String IMAP_CONTINUATION = "+";
+  public static final String IMAP_CONTINUATION_READY = "Ready for literal data";
+
+  // APPEND 한 번에 받을 수 있는 메일 최대 크기 (10MB)
+  public static final long MAXIMUM_APPEND_BYTES = 10L * 1024 * 1024;
+
   // 값이 없음을 뜻하는 IMAP 표기
   public static final String IMAP_NIL = "NIL";
 
