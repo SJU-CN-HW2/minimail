@@ -1,7 +1,23 @@
 # Changelog
 
-**현재 버전:** 0.8.0  
-**마지막 업데이트:** 2026-12-06T16:14:50Z  
+**현재 버전:** 0.9.0  
+**마지막 업데이트:** 2026-12-07T17:05:01Z  
+
+---
+
+## [0.9.0] - 2026-12-07
+
+**✨ 기능**
+- 전체_시연_demo_구현_SMTP_POP3_IMAP_명령을_Enter로_한_단계씩_실행 — 메인 메뉴에 POP3·전체 시연·내 메일함 연결
+- 전체_시연_demo_구현_SMTP_POP3_IMAP_명령을_Enter로_한_단계씩_실행 — 내 메일함 화면 추가
+- 전체_시연_demo_구현_SMTP_POP3_IMAP_명령을_Enter로_한_단계씩_실행 — IMAP 연결에 literal 읽기와 APPEND 전송 추가
+- 전체_시연_demo_구현_SMTP_POP3_IMAP_명령을_Enter로_한_단계씩_실행 — 전체 시연 실행기와 프로토콜별 시연 단계 추가
+- 전체_시연_demo_구현_SMTP_POP3_IMAP_명령을_Enter로_한_단계씩_실행 — IMAP APPEND 명령 추가
+- 전체_시연_demo_구현_SMTP_POP3_IMAP_명령을_Enter로_한_단계씩_실행 — IMAP NOOP 새 메일 EXISTS 알림 추가
+- 전체_시연_demo_구현_SMTP_POP3_IMAP_명령을_Enter로_한_단계씩_실행 — IMAP FETCH 본문·헤더 섹션을 literal로 응답
+
+**📝 문서**
+- README 개편과 IMAP 지원 범위 갱신
 
 ---
 

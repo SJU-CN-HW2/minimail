@@ -1,13 +1,43 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-06T16:14:50Z",
-    "currentVersion": "0.8.0",
+    "lastUpdated": "2026-12-07T17:05:01Z",
+    "currentVersion": "0.9.0",
     "projectTypes": [
       "basic"
     ],
-    "totalReleases": 13
+    "totalReleases": 14
   },
   "releases": [
+    {
+      "version": "0.9.0",
+      "project_types": [
+        "basic"
+      ],
+      "date": "2026-12-07",
+      "pr_number": null,
+      "raw_summary": "### ✨ 기능\n- 전체_시연_demo_구현_SMTP_POP3_IMAP_명령을_Enter로_한_단계씩_실행 — 메인 메뉴에 POP3·전체 시연·내 메일함 연결\n- 전체_시연_demo_구현_SMTP_POP3_IMAP_명령을_Enter로_한_단계씩_실행 — 내 메일함 화면 추가\n- 전체_시연_demo_구현_SMTP_POP3_IMAP_명령을_Enter로_한_단계씩_실행 — IMAP 연결에 literal 읽기와 APPEND 전송 추가\n- 전체_시연_demo_구현_SMTP_POP3_IMAP_명령을_Enter로_한_단계씩_실행 — 전체 시연 실행기와 프로토콜별 시연 단계 추가\n- 전체_시연_demo_구현_SMTP_POP3_IMAP_명령을_Enter로_한_단계씩_실행 — IMAP APPEND 명령 추가\n- 전체_시연_demo_구현_SMTP_POP3_IMAP_명령을_Enter로_한_단계씩_실행 — IMAP NOOP 새 메일 EXISTS 알림 추가\n- 전체_시연_demo_구현_SMTP_POP3_IMAP_명령을_Enter로_한_단계씩_실행 — IMAP FETCH 본문·헤더 섹션을 literal로 응답\n\n### 📝 문서\n- README 개편과 IMAP 지원 범위 갱신",
+      "parsed_changes": {
+        "feat": {
+          "title": "✨ 기능",
+          "items": [
+            "전체_시연_demo_구현_SMTP_POP3_IMAP_명령을_Enter로_한_단계씩_실행 — 메인 메뉴에 POP3·전체 시연·내 메일함 연결",
+            "전체_시연_demo_구현_SMTP_POP3_IMAP_명령을_Enter로_한_단계씩_실행 — 내 메일함 화면 추가",
+            "전체_시연_demo_구현_SMTP_POP3_IMAP_명령을_Enter로_한_단계씩_실행 — IMAP 연결에 literal 읽기와 APPEND 전송 추가",
+            "전체_시연_demo_구현_SMTP_POP3_IMAP_명령을_Enter로_한_단계씩_실행 — 전체 시연 실행기와 프로토콜별 시연 단계 추가",
+            "전체_시연_demo_구현_SMTP_POP3_IMAP_명령을_Enter로_한_단계씩_실행 — IMAP APPEND 명령 추가",
+            "전체_시연_demo_구현_SMTP_POP3_IMAP_명령을_Enter로_한_단계씩_실행 — IMAP NOOP 새 메일 EXISTS 알림 추가",
+            "전체_시연_demo_구현_SMTP_POP3_IMAP_명령을_Enter로_한_단계씩_실행 — IMAP FETCH 본문·헤더 섹션을 literal로 응답"
+          ]
+        },
+        "docs": {
+          "title": "📝 문서",
+          "items": [
+            "README 개편과 IMAP 지원 범위 갱신"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "0.8.0",
       "project_types": [
