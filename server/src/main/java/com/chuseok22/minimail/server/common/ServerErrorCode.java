@@ -41,6 +41,7 @@ public enum ServerErrorCode {
   IMAP_UNSUPPORTED_FETCH_ITEM("지원하지 않는 FETCH 항목입니다"),
   IMAP_MAILBOX_READ_ONLY("읽기 전용으로 연 메일함은 변경할 수 없습니다"),
   IMAP_UNSUPPORTED_FLAG("지원하지 않는 플래그입니다 (\\Seen, \\Deleted 만 지원합니다)"),
+  IMAP_APPEND_TOO_LARGE("APPEND 메일 크기가 제한(10MB)을 넘었습니다"),
   POP3_INVALID_COMMAND("지원하지 않거나 지금 쓸 수 없는 명령입니다"),
 
   POP3_INVALID_ARGUMENT("명령 인자가 올바르지 않습니다"),
