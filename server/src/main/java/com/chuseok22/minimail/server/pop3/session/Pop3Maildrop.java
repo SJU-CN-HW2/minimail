@@ -10,6 +10,9 @@ import java.util.TreeSet;
 import java.util.stream.IntStream;
 import lombok.Getter;
 
+/**
+ * @author 이고은
+ */
 public class Pop3Maildrop {
 
   private static final int FIRST_MESSAGE_NUMBER = 1;

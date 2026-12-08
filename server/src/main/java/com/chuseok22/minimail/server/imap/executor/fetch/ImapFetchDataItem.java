@@ -10,6 +10,8 @@ import lombok.RequiredArgsConstructor;
 /**
  * FETCH 명령으로 가져올 수 있는 데이터 항목 Enum (RFC 3501 6.4.5)
  * 지원하지 않는 항목 (ENVELOPE, BODYSTRUCTURE 등)은 NO 응답
+ *
+ * @author 백지훈
  */
 @Getter
 @RequiredArgsConstructor

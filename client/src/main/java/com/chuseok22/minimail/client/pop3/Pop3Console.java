@@ -9,6 +9,8 @@ import lombok.RequiredArgsConstructor;
 /**
  * 콘솔에서 입력받아 POP3로 메일함 확인
  * 접속 -> USER -> PASS -> (LIST, RETR, DELE, RSET 반복) -> QUIT
+ *
+ * @author 이고은
  */
 @RequiredArgsConstructor
 public class Pop3Console {

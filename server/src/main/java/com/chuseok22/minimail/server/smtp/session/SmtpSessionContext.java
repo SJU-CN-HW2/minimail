@@ -11,6 +11,8 @@ import lombok.Getter;
 
 /**
  * 연결 하나의 SMTP 상태
+ *
+ * @author 송성조
  */
 @Getter
 public class SmtpSessionContext {

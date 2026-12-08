@@ -2,6 +2,9 @@ package com.chuseok22.minimail.client.smtp;
 
 import lombok.experimental.UtilityClass;
 
+/**
+ * @author 송성조
+ */
 @UtilityClass
 public class SmtpClientConstant {
 

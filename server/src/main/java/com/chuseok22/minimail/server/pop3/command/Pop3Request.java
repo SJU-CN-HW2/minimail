@@ -4,6 +4,9 @@ import com.chuseok22.minimail.server.common.MailServerException;
 import com.chuseok22.minimail.server.common.ServerErrorCode;
 import java.util.Locale;
 
+/**
+ * @author 이고은
+ */
 public record Pop3Request(Pop3Command command, String argument) {
 
   private static final String SEPARATOR = " ";

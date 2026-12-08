@@ -26,6 +26,8 @@ import java.util.regex.Pattern;
  *
  * 명령마다 태그({@code a1}, {@code a2}, ...)를 앞에 붙여 보내고, 서버가 같은 태그로 보내는 완료 줄이 올 때까지 읽는다.
  * 한 번에 명령 하나만 보낸다 ({@link #send} 다음에 {@link #readResponse}).
+ *
+ * @author 백지훈
  */
 public final class ImapConnection implements AutoCloseable {
 

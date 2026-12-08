@@ -6,6 +6,9 @@ import java.util.function.ToIntFunction;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
+/**
+ * @author 백지훈
+ */
 @Getter
 @RequiredArgsConstructor
 public enum ServerProtocol {

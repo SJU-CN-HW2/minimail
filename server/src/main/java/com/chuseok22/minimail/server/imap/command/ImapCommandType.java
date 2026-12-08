@@ -8,6 +8,8 @@ import java.util.Locale;
 
 /**
  * IMAP 프로토콜에서 지원하는 명령어 목록 Enum
+ *
+ * @author 백지훈
  */
 public enum ImapCommandType {
   // 서버가 지원하는 기능 목록을 묻는다

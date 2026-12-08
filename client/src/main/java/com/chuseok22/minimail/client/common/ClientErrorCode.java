@@ -8,6 +8,10 @@ import lombok.RequiredArgsConstructor;
  *
  * <p>오류 문구는 이 enum의 {@code errorMessage}에만 둔다. 템플릿은 {@link String#format} 형식이며,
  * 채울 값은 {@link MailClientException} 생성 시 인자로 넘긴다.
+ *
+ * @author 백지훈
+ * @author 이고은
+ * @author 송성조
  */
 @Getter
 @RequiredArgsConstructor

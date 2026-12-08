@@ -30,6 +30,8 @@ import lombok.extern.slf4j.Slf4j;
  * C: A6 LIST "" ""
  * S: * LIST (\Noselect) NIL ""
  * S: A6 OK LIST completed
+ *
+ * @author 백지훈
  */
 @RequiredArgsConstructor
 @Slf4j

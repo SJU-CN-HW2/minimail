@@ -12,6 +12,8 @@ import lombok.RequiredArgsConstructor;
 /**
  * POP3 받은편지함. 들어올 때 연결해 로그인하고, 메일을 고른 뒤 읽거나 삭제 표시한다. 나갈 때 {@code QUIT}으로 연결을 닫으며 이때
  * 삭제 표시한 메일이 실제로 지워진다. POP3 실패는 여기서 안내하고 끝내므로 IMAP 연결에는 영향이 없다.
+ *
+ * @author 백지훈
  */
 @RequiredArgsConstructor
 public class Pop3InboxScreen {

@@ -12,6 +12,9 @@ import com.chuseok22.minimail.server.member.MemberRepository;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 
+/**
+ * @author 이고은
+ */
 @RequiredArgsConstructor
 public class Pop3MailStore {
 

@@ -3,7 +3,12 @@ package com.chuseok22.minimail.server.common;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
-/** 환경과 무관한 서버 고정값을 모아 둔 상수 클래스. */
+/**
+ * 환경과 무관한 서버 고정값을 모아 둔 상수 클래스.
+ *
+ * @author 백지훈
+ * @author 이고은
+ */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ServerConstants {
 

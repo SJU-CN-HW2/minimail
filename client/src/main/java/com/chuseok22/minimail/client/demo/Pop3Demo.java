@@ -14,6 +14,8 @@ import lombok.RequiredArgsConstructor;
  * POP3 시연 시나리오(13단계). koeun이 받은 메일을 확인하고 삭제 표시와 취소를 해 본 뒤 {@code QUIT}으로 끝낸다.
  *
  * <p>삭제는 {@code QUIT}에서만 반영된다. 그래서 {@code q}로 시연을 끝낼 때는 {@code QUIT}을 보내지 않고 소켓만 닫는다.
+ *
+ * @author 백지훈
  */
 @RequiredArgsConstructor
 public class Pop3Demo implements DemoProtocol {

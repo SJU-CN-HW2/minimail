@@ -21,6 +21,8 @@ import lombok.extern.slf4j.Slf4j;
  * S: * 2 EXPUNGE
  * S: A1 OK EXPUNGE completed
  * 읽기 전용이면 -> S: A1 NO 읽기 전용으로 연 메일함은 변경할 수 없습니다
+ *
+ * @author 백지훈
  */
 @RequiredArgsConstructor
 @Slf4j

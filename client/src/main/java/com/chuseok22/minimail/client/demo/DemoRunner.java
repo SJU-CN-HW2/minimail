@@ -13,6 +13,8 @@ import lombok.RequiredArgsConstructor;
  *
  * <p>단계마다 제목줄을 보이고 입력을 받는다. Enter는 단계 실행, {@code i}는 직접 입력, {@code q}는 종료다.
  * 입력 스트림이 끝나면 {@code q}로 취급한다.
+ *
+ * @author 백지훈
  */
 @RequiredArgsConstructor
 public class DemoRunner {

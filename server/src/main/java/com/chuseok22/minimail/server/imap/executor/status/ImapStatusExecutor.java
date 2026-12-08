@@ -27,6 +27,8 @@ import lombok.extern.slf4j.Slf4j;
  * 메일함이 없으면 -> S: A1 NO 메일함을 찾을 수 없습니다
  * 항목 형식이 틀리면 -> S: A1 BAD IMAP 명령어에 오류가 있습니다
  * MESSAGES 3 UIDNEXT 4 UNSEEN 2 -> 총 메일이 3개 / 다음 메일의 UID는 4 / 아직 안읽은 메일 2개
+ *
+ * @author 백지훈
  */
 @RequiredArgsConstructor
 @Slf4j

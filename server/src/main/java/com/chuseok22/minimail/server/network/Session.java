@@ -14,6 +14,10 @@ import java.nio.charset.StandardCharsets;
 import lombok.extern.slf4j.Slf4j;
 
 
+/**
+ * @author 이고은
+ * @author 백지훈
+ */
 @Slf4j
 public class Session {
 

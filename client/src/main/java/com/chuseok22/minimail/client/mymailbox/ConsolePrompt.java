@@ -12,6 +12,8 @@ import lombok.RequiredArgsConstructor;
 /**
  * 내 메일함 화면의 입력. 안내를 보이고 한 줄을 읽는다. 잘못된 입력은 안내 후 다시 묻고, 입력이 끝나면(EOF) 빈 값을 돌려준다.
  * 메뉴·계정·메일 선택은 숫자만 받는다(한글 입력기가 켜져 있어도 숫자는 그대로 입력된다).
+ *
+ * @author 백지훈
  */
 @RequiredArgsConstructor
 public class ConsolePrompt {

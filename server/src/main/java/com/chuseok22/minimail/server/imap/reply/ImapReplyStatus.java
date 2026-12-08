@@ -1,5 +1,8 @@
 package com.chuseok22.minimail.server.imap.reply;
 
+/**
+ * @author 백지훈
+ */
 public enum ImapReplyStatus {
   // 성공
   OK,

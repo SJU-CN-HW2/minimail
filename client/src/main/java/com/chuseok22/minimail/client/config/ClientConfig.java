@@ -8,6 +8,8 @@ import java.util.Map;
  * 클라이언트 설정. 환경변수에서 읽고 검증한 값을 담는다.
  *
  * <p>검증은 {@link #from(Map)}에서만 한다. 실패 메시지에는 키 이름만 넣고 입력 값은 넣지 않는다.
+ *
+ * @author 백지훈
  */
 public record ClientConfig(String mailServerHost, int smtpPort, int pop3Port, int imapPort) {
 

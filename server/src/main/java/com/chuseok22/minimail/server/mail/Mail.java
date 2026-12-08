@@ -8,6 +8,8 @@ import java.util.UUID;
  *
  * <p>{@code byte[]}는 배열이라 {@code equals}가 내용을 비교하지 않는다. 본문을 비교하려면 {@link
  * java.util.Arrays#equals(byte[], byte[])}를 쓴다.
+ *
+ * @author 백지훈
  */
 public record Mail(
     UUID id,

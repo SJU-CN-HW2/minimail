@@ -1,5 +1,8 @@
 package com.chuseok22.minimail.server.pop3.command;
 
+/**
+ * @author 이고은
+ */
 public enum Pop3Command {
 
   /** 로그인할 메일 주소를 보낸다 */

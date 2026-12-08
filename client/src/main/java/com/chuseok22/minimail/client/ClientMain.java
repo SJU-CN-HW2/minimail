@@ -18,7 +18,14 @@ import java.util.Scanner;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
-/** 클라이언트 진입점. 설정을 읽어 접속 대상을 안내한다. */
+/**
+ * 클라이언트 진입점. 설정을 읽어 접속 대상을 안내한다.
+ *
+ * <p>컴퓨터네트워크 과제2 2조, 팀원 백지훈 · 송성조 · 이고은
+ *
+ * @author 백지훈
+ * @author 송성조
+ */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ClientMain {
 

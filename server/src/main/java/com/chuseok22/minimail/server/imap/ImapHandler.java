@@ -32,6 +32,8 @@ import lombok.extern.slf4j.Slf4j;
  * IMAP 응답은 두 종류
  * 1. 태그 없는 응답 (*)
  * 2. 태그 있는 응답
+ *
+ * @author 백지훈
  */
 @Slf4j
 @RequiredArgsConstructor

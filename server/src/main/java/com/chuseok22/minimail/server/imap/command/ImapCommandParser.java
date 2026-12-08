@@ -10,6 +10,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import lombok.extern.slf4j.Slf4j;
 
+/**
+ * @author 백지훈
+ */
 @Slf4j
 public final class ImapCommandParser {
 

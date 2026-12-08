@@ -2,6 +2,8 @@ package com.chuseok22.minimail.server.imap.executor.fetch;
 
 /**
  * FETCH 본문 섹션 종류 (RFC 3501 6.4.5)
+ *
+ * @author 백지훈
  */
 public enum ImapBodySectionKind {
   // BODY[] - 원문 전체

@@ -3,6 +3,9 @@ package com.chuseok22.minimail.server.smtp.command;
 import java.util.Locale;
 import java.util.Optional;
 
+/**
+ * @author 송성조
+ */
 public class SmtpCommandParser {
 
   private static final String PATH_START = "<";

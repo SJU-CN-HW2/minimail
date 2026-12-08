@@ -14,6 +14,8 @@ import lombok.extern.slf4j.Slf4j;
  *
  * <p>저장소는 {@link Connection}을 직접 받지 않고 {@link #withConnection}으로 연결을 쓴다. 현재 스레드에 진행 중인
  * 트랜잭션이 있으면 그 연결을 쓰고, 없으면 자동 커밋 상태의 새 연결을 쓴다.
+ *
+ * @author 백지훈
  */
 @Slf4j
 @RequiredArgsConstructor

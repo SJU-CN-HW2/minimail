@@ -21,6 +21,8 @@ import lombok.RequiredArgsConstructor;
  * <p>오류 장면 세 개는 순서가 정해져 있다. 로그인 전 {@code FETCH}와 틀린 비밀번호 {@code LOGIN}은 정상 {@code LOGIN} 앞에,
  * 없는 메일함 {@code SELECT}는 서버가 현재 선택을 해제하므로 정상 {@code SELECT INBOX} 앞에 둔다. IMAP에서는 {@code
  * NO}/{@code BAD}도 정상 응답이므로 예외가 아니라 화면에 그대로 보인다.
+ *
+ * @author 백지훈
  */
 @RequiredArgsConstructor
 public class ImapDemo implements DemoProtocol {

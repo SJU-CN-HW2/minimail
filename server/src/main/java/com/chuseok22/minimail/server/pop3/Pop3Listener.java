@@ -12,6 +12,9 @@ import com.chuseok22.minimail.server.pop3.session.Pop3MailStore;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
+/**
+ * @author 이고은
+ */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class Pop3Listener {
 

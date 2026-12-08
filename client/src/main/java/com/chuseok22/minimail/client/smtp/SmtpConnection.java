@@ -9,6 +9,9 @@ import java.io.OutputStream;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 
+/**
+ * @author 송성조
+ */
 public class SmtpConnection implements AutoCloseable {
 
   private final Socket socket;

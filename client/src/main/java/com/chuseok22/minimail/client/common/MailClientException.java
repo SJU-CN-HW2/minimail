@@ -3,7 +3,11 @@ package com.chuseok22.minimail.client.common;
 import java.util.Locale;
 import lombok.Getter;
 
-/** {@link ClientErrorCode}를 담아 던지는 클라이언트 공통 unchecked 예외. */
+/**
+ * {@link ClientErrorCode}를 담아 던지는 클라이언트 공통 unchecked 예외.
+ *
+ * @author 백지훈
+ */
 public class MailClientException extends RuntimeException {
 
   @Getter private final ClientErrorCode errorCode;

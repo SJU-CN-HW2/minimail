@@ -31,6 +31,8 @@ import lombok.extern.slf4j.Slf4j;
  * S: A1 OK COPY completed
  * 번호가 범위를 벗어나거나 형식이 틀리면 -> S: A1 BAD IMAP 명령어에 오류가 있습니다
  * 대상 메일함이 없으면 -> S: A1 NO 메일함을 찾을 수 없습니다
+ *
+ * @author 백지훈
  */
 @RequiredArgsConstructor
 @Slf4j

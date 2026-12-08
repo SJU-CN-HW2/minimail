@@ -5,6 +5,9 @@ import com.chuseok22.minimail.server.common.ServerErrorCode;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 
+/**
+ * @author 백지훈
+ */
 @Slf4j
 public record ImapCommand(
   String tag,

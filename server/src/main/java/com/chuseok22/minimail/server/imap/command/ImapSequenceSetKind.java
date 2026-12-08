@@ -5,6 +5,8 @@ import java.util.List;
 /**
  * 번호 집합의 숫자가 무엇을 가리키는지 Enum
  * ex) FETCH 2:3 -> 메시지 번호 2~3번 메일 / UID FETCH 2:3 -> UID 가 2~3 인 메일
+ *
+ * @author 백지훈
  */
 public enum ImapSequenceSetKind {
   // 메시지 번호 - 메일함을 열었을 때 메일의 순서 (1부터), FETCH · STORE · COPY

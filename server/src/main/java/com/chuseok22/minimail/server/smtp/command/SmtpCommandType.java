@@ -6,6 +6,8 @@ import java.util.Optional;
 
 /**
  * SMTP 명령어 (RFC 5321 4.1)
+ *
+ * @author 송성조
  */
 public enum SmtpCommandType {
   // 인사

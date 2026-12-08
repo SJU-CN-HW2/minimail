@@ -29,6 +29,8 @@ import lombok.extern.slf4j.Slf4j;
  * S: + Ready for literal data
  * C: (본문 25바이트)
  * S: A1 OK APPEND completed
+ *
+ * @author 백지훈
  */
 @Slf4j
 @RequiredArgsConstructor

@@ -4,7 +4,11 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/** 메일 저장소. */
+/**
+ * 메일 저장소.
+ *
+ * @author 백지훈
+ */
 public interface MailRepository {
 
   /**

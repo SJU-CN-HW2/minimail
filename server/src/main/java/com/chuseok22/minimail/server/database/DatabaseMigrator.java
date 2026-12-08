@@ -8,7 +8,11 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.flywaydb.core.Flyway;
 
-/** Flyway로 데이터베이스 스키마 마이그레이션을 적용한다. */
+/**
+ * Flyway로 데이터베이스 스키마 마이그레이션을 적용한다.
+ *
+ * @author 백지훈
+ */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class DatabaseMigrator {
 

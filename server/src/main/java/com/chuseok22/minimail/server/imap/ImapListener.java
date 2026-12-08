@@ -22,6 +22,8 @@ import lombok.experimental.UtilityClass;
 
 /**
  * IMAP 리스너
+ *
+ * @author 백지훈
  */
 @UtilityClass
 public class ImapListener {

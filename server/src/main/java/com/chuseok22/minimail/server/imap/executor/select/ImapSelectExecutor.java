@@ -30,6 +30,8 @@ import lombok.RequiredArgsConstructor;
  * S: * OK [PERMANENTFLAGS (\Seen \Deleted)] Permanent flags
  * S: A1 OK [READ-WRITE] SELECT completed
  * 메일함이 없으면 -> S: A1 NO 메일함을 찾을 수 없습니다
+ *
+ * @author 백지훈
  */
 @RequiredArgsConstructor
 public class ImapSelectExecutor {

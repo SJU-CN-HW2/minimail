@@ -12,6 +12,8 @@ import lombok.RequiredArgsConstructor;
  * </pre>
  *
  * 보낸 줄은 {@code C: }, 받은 줄은 {@code S: } 로 시작하고, 명령 하나가 끝나면 빈 줄을 하나 넣는다.
+ *
+ * @author 백지훈
  */
 @RequiredArgsConstructor
 public final class ExchangePrinter {

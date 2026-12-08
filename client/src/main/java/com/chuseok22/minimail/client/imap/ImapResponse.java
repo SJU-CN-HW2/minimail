@@ -8,6 +8,8 @@ import java.util.List;
  * @param tag 클라이언트가 붙인 태그
  * @param lines 서버가 보낸 줄을 보낸 순서 그대로. 태그 없는 응답({@code * ...})과 마지막 태그 완료 줄을 포함한다
  * @param status 태그 완료 줄의 결과
+ *
+ * @author 백지훈
  */
 public record ImapResponse(String tag, List<String> lines, ImapCompletionStatus status) {
 

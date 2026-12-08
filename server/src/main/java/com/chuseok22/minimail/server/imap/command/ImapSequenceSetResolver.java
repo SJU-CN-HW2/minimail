@@ -17,6 +17,8 @@ import lombok.extern.slf4j.Slf4j;
  * Client "1,3:4" -> Server [1, 3, 4]
  * Client "*" -> Server [5]
  * Client "4:2" -> Server [2, 3, 4]
+ *
+ * @author 백지훈
  */
 @UtilityClass
 @Slf4j

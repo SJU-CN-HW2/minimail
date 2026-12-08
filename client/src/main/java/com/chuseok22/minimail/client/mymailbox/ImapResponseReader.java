@@ -8,7 +8,11 @@ import java.util.regex.Pattern;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
-/** 내 메일함 화면이 다음 선택지를 만들 때 필요한 값만 IMAP 응답에서 읽는다. */
+/**
+ * 내 메일함 화면이 다음 선택지를 만들 때 필요한 값만 IMAP 응답에서 읽는다.
+ *
+ * @author 백지훈
+ */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ImapResponseReader {
 

@@ -3,7 +3,11 @@ package com.chuseok22.minimail.client.demo;
 import java.util.List;
 import java.util.Scanner;
 
-/** 시연할 프로토콜 하나(SMTP, POP3, IMAP)가 {@link DemoRunner}에 내놓는 단계와 연결 제어. */
+/**
+ * 시연할 프로토콜 하나(SMTP, POP3, IMAP)가 {@link DemoRunner}에 내놓는 단계와 연결 제어.
+ *
+ * @author 백지훈
+ */
 public interface DemoProtocol {
 
   /** 제목줄에 쓰는 프로토콜 이름({@code "SMTP"}, {@code "POP3"}, {@code "IMAP"}). */

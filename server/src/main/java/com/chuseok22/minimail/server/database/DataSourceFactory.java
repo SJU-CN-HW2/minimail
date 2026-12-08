@@ -9,7 +9,11 @@ import com.zaxxer.hikari.HikariDataSource;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
-/** 설정으로부터 HikariCP 데이터 소스를 만든다. */
+/**
+ * 설정으로부터 HikariCP 데이터 소스를 만든다.
+ *
+ * @author 백지훈
+ */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class DataSourceFactory {
 

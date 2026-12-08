@@ -43,6 +43,8 @@ import lombok.extern.slf4j.Slf4j;
  * S: A1 OK FETCH completed
  * 번호가 범위를 벗어나거나 형식이 틀리면 -> S: A1 BAD IMAP 명령어에 오류가 있습니다
  * 지원하지 않는 항목이면 -> S: A1 NO 지원하지 않는 FETCH 항목입니다
+ *
+ * @author 백지훈
  */
 @RequiredArgsConstructor
 @Slf4j

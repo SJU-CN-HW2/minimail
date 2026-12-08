@@ -13,6 +13,9 @@ import java.util.function.Supplier;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
 
+/**
+ * @author 이고은
+ */
 @Slf4j
 public class TcpServer {
 

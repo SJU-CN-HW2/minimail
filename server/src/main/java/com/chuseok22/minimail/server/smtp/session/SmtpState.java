@@ -1,6 +1,10 @@
 package com.chuseok22.minimail.server.smtp.session;
 
-/** SMTP 대화 단계 (RFC 5321 3장) */
+/**
+ * SMTP 대화 단계 (RFC 5321 3장)
+ *
+ * @author 송성조
+ */
 public enum SmtpState {
 
   // 220 보냄, HELO/EHLO 기다림

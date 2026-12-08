@@ -24,6 +24,8 @@ import lombok.extern.slf4j.Slf4j;
 
 /**
  * SMTP 연결 하나를 처리함
+ *
+ * @author 송성조
  */
 @Slf4j
 @RequiredArgsConstructor

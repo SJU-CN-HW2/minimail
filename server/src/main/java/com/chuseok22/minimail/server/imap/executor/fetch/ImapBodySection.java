@@ -16,6 +16,8 @@ import lombok.extern.slf4j.Slf4j;
  * - PEEK 가 아니면 읽을 때 \Seen 이 켜짐 (켜는 일은 FETCH 실행기가 함)
  * - 지원하지 않는 섹션·부분 가져오기(<0.10>)는 NO, 형식 오류는 BAD
  * ex) BODY.PEEK[HEADER.FIELDS (FROM SUBJECT)] -> (HEADER_FIELDS, [FROM, SUBJECT], peek = true)
+ *
+ * @author 백지훈
  */
 @Slf4j
 public record ImapBodySection(ImapBodySectionKind kind, List<String> fieldNames, boolean peek) {

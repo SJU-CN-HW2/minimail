@@ -11,6 +11,8 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * 콘솔에서 입력받아 SMTP 로 보냄
+ *
+ * @author 송성조
  */
 @RequiredArgsConstructor
 public class SmtpConsole {

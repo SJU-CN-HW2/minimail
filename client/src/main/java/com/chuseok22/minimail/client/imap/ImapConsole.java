@@ -19,6 +19,8 @@ import lombok.RequiredArgsConstructor;
  *
  * {@code LOGOUT} 응답, 서버의 연결 종료, 입력 끝(EOF)에서 끝난다. 접속 실패와 통신 오류는 {@code MailClientException} 으로 던져
  * 호출한 쪽({@code ClientMain})이 안내한다.
+ *
+ * @author 백지훈
  */
 @RequiredArgsConstructor
 public class ImapConsole {

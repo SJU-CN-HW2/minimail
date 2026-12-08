@@ -3,7 +3,11 @@ package com.chuseok22.minimail.server.common;
 import java.util.Locale;
 import lombok.Getter;
 
-/** {@link ServerErrorCode}를 담아 던지는 서버 공통 unchecked 예외. */
+/**
+ * {@link ServerErrorCode}를 담아 던지는 서버 공통 unchecked 예외.
+ *
+ * @author 백지훈
+ */
 public class MailServerException extends RuntimeException {
 
   @Getter private final ServerErrorCode errorCode;

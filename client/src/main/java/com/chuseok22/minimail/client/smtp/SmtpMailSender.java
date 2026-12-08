@@ -4,6 +4,8 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * 220 -> EHLO -> MAIL -> RCPT (수신자 수만큼) -> DATA -> 본문 -> "." -> QUIT
+ *
+ * @author 송성조
  */
 @RequiredArgsConstructor
 public class SmtpMailSender {

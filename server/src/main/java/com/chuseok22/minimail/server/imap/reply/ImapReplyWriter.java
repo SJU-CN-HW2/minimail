@@ -7,6 +7,9 @@ import java.util.ArrayList;
 import java.util.List;
 import lombok.experimental.UtilityClass;
 
+/**
+ * @author 백지훈
+ */
 @UtilityClass
 public class ImapReplyWriter {
 

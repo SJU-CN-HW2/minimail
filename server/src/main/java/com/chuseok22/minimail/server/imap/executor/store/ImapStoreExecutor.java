@@ -29,6 +29,8 @@ import lombok.extern.slf4j.Slf4j;
  * S: A1 OK STORE completed
  * 형식이 틀리면 -> S: A1 BAD IMAP 명령어에 오류가 있습니다
  * 지원하지 않는 플래그면 -> S: A1 NO 지원하지 않는 플래그입니다 (\Seen, \Deleted 만 지원합니다)
+ *
+ * @author 백지훈
  */
 @RequiredArgsConstructor
 @Slf4j

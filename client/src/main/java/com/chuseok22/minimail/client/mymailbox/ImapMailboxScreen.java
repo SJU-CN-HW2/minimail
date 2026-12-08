@@ -14,6 +14,8 @@ import lombok.RequiredArgsConstructor;
 /**
  * 내 메일함의 IMAP 화면. 로그인한 IMAP 연결 하나로 메일함 목록·상태를 보이고, 메일함을 열어 메일을 고른 뒤 읽기·읽음 표시·휴지통
  * 이동·삭제를 한다. 모든 명령은 {@link ImapConsole#exchange}로 보내 요청·응답 원문을 화면에 보인다.
+ *
+ * @author 백지훈
  */
 @RequiredArgsConstructor
 public class ImapMailboxScreen {

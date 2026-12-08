@@ -20,6 +20,8 @@ import lombok.RequiredArgsConstructor;
  * C: A2 NOOP
  * S: * 3 EXISTS
  * S: A2 OK NOOP completed
+ *
+ * @author 백지훈
  */
 @RequiredArgsConstructor
 public class ImapNoopExecutor {

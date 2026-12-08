@@ -9,6 +9,9 @@ import java.util.List;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
+/**
+ * @author 백지훈
+ */
 @Getter
 @Slf4j
 public class ImapSessionContext {

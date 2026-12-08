@@ -9,7 +9,11 @@ import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 
-/** JDBC로 구현한 회원 저장소. */
+/**
+ * JDBC로 구현한 회원 저장소.
+ *
+ * @author 백지훈
+ */
 @RequiredArgsConstructor
 public final class JdbcMemberRepository implements MemberRepository {
 

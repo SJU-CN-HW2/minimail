@@ -4,7 +4,11 @@ import java.util.List;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
-/** 내 메일함 화면의 메뉴 번호, 보내는 명령, 안내 문구. 오류 문구는 {@code ClientErrorCode}에 둔다. */
+/**
+ * 내 메일함 화면의 메뉴 번호, 보내는 명령, 안내 문구. 오류 문구는 {@code ClientErrorCode}에 둔다.
+ *
+ * @author 백지훈
+ */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class MyMailboxConstant {
 

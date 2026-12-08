@@ -23,6 +23,8 @@ import lombok.RequiredArgsConstructor;
  *
  * <p>SMTP·POP3 실패는 각 화면이 안내하고 끝낸다. IMAP 연결이 끊기면 안내 후 메인 메뉴로 돌아가고, 그 밖의 IMAP 오류는 안내 후
  * 메뉴를 다시 보인다.
+ *
+ * @author 백지훈
  */
 @RequiredArgsConstructor
 public class MyMailboxConsole {

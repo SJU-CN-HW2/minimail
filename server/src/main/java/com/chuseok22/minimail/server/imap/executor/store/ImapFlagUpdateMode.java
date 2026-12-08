@@ -11,6 +11,8 @@ import lombok.RequiredArgsConstructor;
  * STORE 명령이 플래그를 바꾸는 방식 Enum (RFC 3501 6.4.6)
  * ex) 메일에 \Seen 이 있고 \Deleted 가 없을 때 (\Deleted) 를 지정하면
  * FLAGS (\Deleted) -> \Deleted 만 남음 / +FLAGS (\Deleted) -> \Seen \Deleted / -FLAGS (\Deleted) -> \Seen 그대로
+ *
+ * @author 백지훈
  */
 @Getter
 @RequiredArgsConstructor

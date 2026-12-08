@@ -1,5 +1,8 @@
 package com.chuseok22.minimail.server.imap.session;
 
+/**
+ * @author 백지훈
+ */
 public enum ImapSessionState {
   // 로그인 전 - CAPABILITY, NOOP, LOGOUT, LOGIN 만 사용가능
   NOT_AUTHENTICATED,

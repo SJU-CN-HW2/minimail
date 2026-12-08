@@ -3,6 +3,10 @@ package com.chuseok22.minimail.server.common;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
+/**
+ * @author 백지훈
+ * @author 이고은
+ */
 @Getter
 @RequiredArgsConstructor
 public enum ServerErrorCode {

@@ -12,6 +12,9 @@ import java.nio.charset.StandardCharsets;
 /**
  * POP3 서버와 연결 하나
  * 보내는 줄은 "C: ", 받은 줄은 "S: "를 붙여 화면에 출력
+ *
+ * @author 백지훈
+ * @author 이고은
  */
 public class Pop3Connection implements AutoCloseable {
 

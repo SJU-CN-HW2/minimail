@@ -5,6 +5,8 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * SMTP 응답 코드 (RFC 5321 4.2)
+ *
+ * @author 송성조
  */
 @Getter
 @RequiredArgsConstructor

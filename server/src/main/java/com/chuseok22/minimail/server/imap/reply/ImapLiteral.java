@@ -8,6 +8,8 @@ import java.util.List;
  * 응답에 literal({n}) 로 실어 보내는 값 하나 ex) BODY[] {123} + 원문
  * - 본문은 Session.writeLine 으로 줄마다 보내므로 내용은 비었거나 CRLF 로 끝나야 함
  * - 그래야 줄마다 보낸 바이트 합이 {n} 과 같음 - 아니면 응답을 쓰기 전에 예외
+ *
+ * @author 백지훈
  */
 public record ImapLiteral(
   String name,

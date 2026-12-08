@@ -5,7 +5,11 @@ import java.util.List;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
-/** 전체 시연에서 쓰는 계정, 메일 내용, 입력어, 안내 문구. 오류 문구는 {@code ClientErrorCode}에 둔다. */
+/**
+ * 전체 시연에서 쓰는 계정, 메일 내용, 입력어, 안내 문구. 오류 문구는 {@code ClientErrorCode}에 둔다.
+ *
+ * @author 백지훈
+ */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class DemoConstant {
 

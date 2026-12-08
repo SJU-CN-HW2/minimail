@@ -15,6 +15,8 @@ import lombok.extern.slf4j.Slf4j;
  * POP3 연결 하나 처리
  * 응답은 +OK(성공) / -ERR(실패)로 시작
  * 여러 줄 응답(LIST, RETR, UIDL)은 "." 한 줄로 끝남
+ *
+ * @author 이고은
  */
 @Slf4j
 @RequiredArgsConstructor

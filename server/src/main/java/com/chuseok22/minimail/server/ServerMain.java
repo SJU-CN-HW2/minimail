@@ -24,6 +24,11 @@ import lombok.extern.slf4j.Slf4j;
 /**
  * 서버 진입점, 설정, 커넥션 풀, 마이그레이션, 저장소 조립
  * 프로토콜 리스너 시작
+ *
+ * <p>컴퓨터네트워크 과제2 2조, 팀원 백지훈 · 송성조 · 이고은
+ *
+ * @author 백지훈
+ * @author 이고은
  */
 @Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

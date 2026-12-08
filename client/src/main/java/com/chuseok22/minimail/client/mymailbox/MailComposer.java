@@ -18,6 +18,8 @@ import lombok.RequiredArgsConstructor;
 /**
  * 메일 쓰기. 받는 사람·제목·본문을 고르거나 입력받아 SMTP로 보내고, 보낸 메일의 사본을 IMAP {@code APPEND}로 Sent에 넣는다.
  * SMTP 실패는 여기서 안내하고 끝내므로 IMAP 연결에는 영향이 없다.
+ *
+ * @author 백지훈
  */
 @RequiredArgsConstructor
 public class MailComposer {

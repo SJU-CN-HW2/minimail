@@ -4,6 +4,8 @@ import java.util.UUID;
 
 /**
  * 회원의 메일함.
+ *
+ * @author 백지훈
  */
 public record Mailbox(
   UUID id,

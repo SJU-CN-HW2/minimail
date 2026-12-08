@@ -16,6 +16,8 @@ import lombok.RequiredArgsConstructor;
  * - 닫은 뒤에는 로그인 상태 (AUTHENTICATED) 로 돌아감
  * C: A1 CLOSE
  * S: A1 OK CLOSE completed
+ *
+ * @author 백지훈
  */
 @RequiredArgsConstructor
 public class ImapCloseExecutor {

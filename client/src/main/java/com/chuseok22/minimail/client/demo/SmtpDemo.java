@@ -18,6 +18,8 @@ import lombok.RequiredArgsConstructor;
  *
  * <p>연결은 첫 단계에서 열고 {@code QUIT} 단계 또는 통신 오류에서 닫는다. 오류 장면(없는 받는 사람)은 서버가 {@code
  * DATA} 뒤 상태를 처음으로 되돌리므로 {@code MAIL} 직후에 둔다.
+ *
+ * @author 백지훈
  */
 @RequiredArgsConstructor
 public class SmtpDemo implements DemoProtocol {

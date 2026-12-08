@@ -8,6 +8,8 @@ import java.util.Locale;
 
 /**
  * STATUS 명령으로 조회할 수 있는 항목 Enum (RFC 3501 6.3.10)
+ *
+ * @author 백지훈
  */
 public enum ImapMailboxStatusItem {
   // 메일함의 메시지 수

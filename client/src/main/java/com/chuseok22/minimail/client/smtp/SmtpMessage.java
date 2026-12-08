@@ -7,6 +7,8 @@ import java.util.List;
 
 /**
  * from, recipients 는 봉투, 나머지는 본문
+ *
+ * @author 송성조
  */
 public record SmtpMessage(
   String from,

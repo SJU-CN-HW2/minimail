@@ -10,6 +10,9 @@ import com.chuseok22.minimail.server.smtp.command.SmtpCommandParser;
 import com.chuseok22.minimail.server.smtp.session.SmtpHandler;
 import lombok.experimental.UtilityClass;
 
+/**
+ * @author 송성조
+ */
 @UtilityClass
 public class SmtpListener {
 

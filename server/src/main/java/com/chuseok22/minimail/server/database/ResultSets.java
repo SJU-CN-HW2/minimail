@@ -7,7 +7,11 @@ import java.time.OffsetDateTime;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
-/** {@link ResultSet} 값 변환 보조 메서드 모음. */
+/**
+ * {@link ResultSet} 값 변환 보조 메서드 모음.
+ *
+ * @author 백지훈
+ */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ResultSets {
 

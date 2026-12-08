@@ -26,6 +26,8 @@ import lombok.RequiredArgsConstructor;
  * S: * 3 FETCH (FLAGS (\Seen) UID 12)
  * S: A1 OK FETCH completed
  * FETCH, STORE, COPY 가 아니면 -> S: A1 BAD IMAP 에서 지원하지 않는 command 입니다
+ *
+ * @author 백지훈
  */
 @RequiredArgsConstructor
 public class ImapUidExecutor {
