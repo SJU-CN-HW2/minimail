@@ -15,11 +15,8 @@ minimail은 메일 서버와 클라이언트를 **외부 네트워크 프레임�
 - [네트워크 구현](#네트워크-구현)
 - [빠른 시작](#빠른-시작)
 - [사용법](#사용법)
-- [원격 서버에 접속하기](#원격-서버에-접속하기)
 - [설정](#설정)
 - [프로젝트 구조](#프로젝트-구조)
-- [배포](#배포)
-- [제한 사항](#제한-사항)
 - [팀](#팀)
 - [문서](#문서)
 - [라이선스](#라이선스)
@@ -59,7 +56,7 @@ minimail은 메일 서버와 클라이언트를 **외부 네트워크 프레임�
 | POP3 | `USER` `PASS` `STAT` `LIST` `RETR` `DELE` `RSET` `UIDL` `NOOP` `QUIT` | 10 |
 | IMAP | `CAPABILITY` `NOOP` `LOGOUT` `LOGIN` `LIST` `SELECT` `EXAMINE` `STATUS` `FETCH` `STORE` `EXPUNGE` `CLOSE` `COPY` `UID` `APPEND` | 15 |
 
-IMAP은 RFC 3501(IMAP4rev1)을 기준으로 한 부분 구현입니다. 지원 범위와 RFC와 다른 점은 [README_IMAP.md](README_IMAP.md)에 정리했습니다.
+프로토콜별 지원 명령, 세션 상태, 응답 규칙은 [README_SMTP.md](README_SMTP.md), [README_POP3.md](README_POP3.md), [README_IMAP.md](README_IMAP.md)에 정리했습니다.
 
 ## 네트워크 구현
 
@@ -261,8 +258,6 @@ Windows:
 
 ### 시연용 계정
 
-서버가 시작할 때 아래 계정을 만듭니다. 비밀번호는 아이디(`@` 앞)와 같습니다. 시연용 계정이므로 실제 서비스에 쓰지 마세요.
-
 | 주소 | 비밀번호 |
 |---|---|
 | `koeun@minimail.test` | `koeun` |
@@ -330,32 +325,9 @@ IMAP의 삭제·이동은 `EXPUNGE`를 쓰므로 그 메일함에 이미 `\Delet
 
 ### 네트워크 관찰하기
 
-주고받는 내용을 눈으로 확인하려면 서버 로그와 패킷 캡처를 클라이언트 옆에 띄우세요.
+주고받는 내용을 눈으로 확인하려면 서버 로그를 클라이언트 옆에 띄우세요.
 
 - 서버를 실행한 터미널에는 연결마다 `C:`(받은 줄)와 `S:`(보낸 줄)가 기록됩니다.
-- Wireshark나 `tcpdump`로 TCP `20025`, `20110`, `20143`을 캡처하면 평문 프로토콜이 그대로 오가는 모습을 볼 수 있습니다. 같은 컴퓨터에서 실행할 때는 루프백 인터페이스를 선택하고 표시 필터는 `tcp.port in {20025 20110 20143}`를 씁니다.
-
-### `nc`로 직접 접속하기
-
-클라이언트 없이도 평문 프로토콜이므로 `nc`로 서버와 직접 대화할 수 있습니다.
-
-```bash
-nc localhost 20143
-a1 LOGIN jihoon@minimail.test jihoon
-a2 LIST "" "*"
-a3 LOGOUT
-```
-
-## 원격 서버에 접속하기
-
-서버는 EC2에 자동 배포됩니다. 클라이언트에서 원격 서버로 접속하려면 `client/.env.development`의 `MAIL_SERVER_HOST`를 서버 주소로 바꾸고 클라이언트를 실행합니다. 서버 주소는 팀에 문의하세요.
-
-```bash
-# client/.env.development
-MAIL_SERVER_HOST=<서버 주소>
-```
-
-서버 쪽 보안 그룹에서 TCP `20025`, `20110`, `20143`이 열려 있어야 합니다. DB 포트(`5432`)는 외부에 열지 않습니다.
 
 ## 설정
 
@@ -407,21 +379,10 @@ minimail
 ├── server/src/main/resources/db/migration/   DB 스키마와 시연용 계정
 ├── Makefile                     빌드·실행 명령
 ├── run-server.cmd run-client.cmd  Windows용 실행 명령
-└── README_IMAP.md               IMAP 구현 범위
+└── README_SMTP.md README_POP3.md README_IMAP.md  프로토콜별 지원 범위
 ```
 
 서버 내부는 프로토콜 세 개가 서로 직접 의존하지 않고, 공통 저장 계층(`mail`, `mailbox`, `member`)만 함께 씁니다.
-
-## 배포
-
-`main` 브랜치에 병합하면 GitHub Actions가 서버를 빌드해 Docker 이미지로 만들고, EC2에 접속해 컨테이너를 교체 실행합니다. 서버 코드가 바뀐 경우에만 배포가 실행됩니다. PR에서는 전체 빌드를 확인합니다.
-
-## 제한 사항
-
-- 암호화(STARTTLS)를 지원하지 않습니다. 비밀번호가 평문으로 오가므로 시연·학습용으로만 쓰세요.
-- 인증은 `LOGIN`(IMAP), `USER`/`PASS`(POP3)만 지원합니다. SMTP는 인증 없이 받습니다.
-- IMAP `FETCH`는 `ENVELOPE`, `BODYSTRUCTURE`, 부분 가져오기를 지원하지 않고, `\Recent` 플래그도 지원하지 않습니다. 자세한 차이는 [README_IMAP.md](README_IMAP.md)를 참고하세요.
-- 메일함은 회원마다 `INBOX` · `Sent` · `Trash`로 고정이며 만들거나 지울 수 없습니다.
 
 ## 팀
 
@@ -433,13 +394,13 @@ minimail
 
 | 팀원 | 담당 | 구현 범위 |
 |------|------|-----------|
-| 백지훈 | IMAP | IMAP 서버(15개 명령), IMAP 클라이언트, 전체 시연, 프로젝트 기반 구성(빌드, CI/CD, 로깅, EC2 배포), PostgreSQL 저장 계층 |
+| 백지훈 | IMAP | IMAP 서버(15개 명령), IMAP 클라이언트, 프로젝트 기반 구성(빌드, CI/CD, 로깅, EC2 배포) |
 | 송성조 | SMTP | SMTP 서버(8개 명령, 상태 전이), SMTP 클라이언트(메일 작성과 전송) |
 | 이고은 | POP3 | POP3 서버(10개 명령), POP3 클라이언트, 공통 TCP 인터페이스(리스너, 세션, 연결 수 제한) |
 
 ## 문서
 
-- [README_IMAP.md](README_IMAP.md): IMAP 지원 명령, 응답 규칙, RFC 3501과 다른 점, 코드 구조
+- [README_SMTP.md](README_SMTP.md) · [README_POP3.md](README_POP3.md) · [README_IMAP.md](README_IMAP.md): 프로토콜별 한눈에 보기, 지원 명령, 세션 상태, 응답 규칙
 - [CHANGELOG.md](CHANGELOG.md): 버전별 변경 내역
 
 ## 라이선스
