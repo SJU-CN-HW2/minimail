@@ -1,7 +1,7 @@
 # minimail
 
 <!-- AUTO-VERSION-SECTION: DO NOT EDIT MANUALLY -->
-## 최신 버전 : v0.10.0 (2026-12-08)
+## 최신 버전 : v0.10.1 (2026-12-08)
 
 > TCP 소켓 위에서 **SMTP · POP3 · IMAP**을 직접 구현한 교육용 경량 메일 시스템
 
