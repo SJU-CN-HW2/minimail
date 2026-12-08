@@ -132,11 +132,13 @@ TCP는 바이트 스트림을 제공하며 애플리케이션 메시지의 경�
 | 항목 | 용도 |
 |---|---|
 | JDK 21 | 서버와 클라이언트 빌드·실행 |
-| `make` | 빌드·실행 명령 |
+| `make` | 빌드·실행 명령(macOS·Linux). Windows는 필요 없음 |
 | Docker | PostgreSQL 실행 |
 | 인터넷 연결 | 첫 빌드에서 Gradle 배포본과 의존성을 내려받음 |
 
 Gradle은 저장소에 포함된 래퍼(`./gradlew`)를 쓰므로 따로 설치하지 않아도 됩니다.
+
+> **Windows**: `make` 대신 저장소에 포함된 `gradlew.bat`, `run-server.cmd`, `run-client.cmd`를 씁니다. 아래 각 단계의 Windows 명령은 PowerShell 기준이며 저장소 루트에서 실행합니다.
 
 ### 1. 저장소 받기
 
@@ -175,6 +177,12 @@ docker run -d --name minimail-postgres \
   postgres:17
 ```
 
+Windows PowerShell에서는 `\` 줄 이어 쓰기가 되지 않으므로 한 줄로 입력합니다.
+
+```powershell
+docker run -d --name minimail-postgres -e POSTGRES_USER=minimail -e POSTGRES_PASSWORD=<비밀번호> -e POSTGRES_DB=minimail -p 5432:5432 postgres:17
+```
+
 ### 3. 환경 파일 만들기
 
 서버와 클라이언트는 환경변수 파일을 읽습니다. 예시 파일을 복사해 만듭니다.
@@ -182,6 +190,13 @@ docker run -d --name minimail-postgres \
 ```bash
 cp server/.env.example server/.env.development
 cp client/.env.example client/.env.development
+```
+
+Windows:
+
+```powershell
+copy server\.env.example server\.env.development
+copy client\.env.example client\.env.development
 ```
 
 `server/.env.development`에서 `DB_PASSWORD`를 2단계에서 정한 비밀번호로 바꿉니다. 나머지 값(`DB_HOST=localhost`, 포트 등)은 기본값 그대로 쓰면 됩니다. 값의 의미는 [설정](#설정)을 참고하세요.
@@ -194,10 +209,22 @@ cp client/.env.example client/.env.development
 make build
 ```
 
+Windows:
+
+```powershell
+.\gradlew.bat build
+```
+
 ### 5. 서버 실행
 
 ```bash
 make run-server
+```
+
+Windows:
+
+```powershell
+.\run-server.cmd
 ```
 
 로그에 세 프로토콜의 `리스너 시작`이 나오면 준비된 것입니다. 서버는 시작할 때 테이블을 만들고 시연용 계정과 메일함(INBOX · Sent · Trash)을 넣습니다. 종료는 `Ctrl-C`입니다.
@@ -209,6 +236,14 @@ make run-server
 ```bash
 make run-client
 ```
+
+Windows:
+
+```powershell
+.\run-client.cmd
+```
+
+`run-client.cmd`는 한글 입출력이 깨지지 않도록 실행 전에 콘솔을 UTF-8(`chcp 65001`)로 바꿉니다.
 
 ## 사용법
 
@@ -371,6 +406,7 @@ minimail
 │       └── ClientMain.java      진입점(메뉴)
 ├── server/src/main/resources/db/migration/   DB 스키마와 시연용 계정
 ├── Makefile                     빌드·실행 명령
+├── run-server.cmd run-client.cmd  Windows용 실행 명령
 └── README_IMAP.md               IMAP 구현 범위
 ```
 

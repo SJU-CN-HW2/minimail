@@ -1,19 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  패턴 필드 설명
-  - ts: 이벤트 시각 (ISO8601)
-  - level: 로그 레벨
-  - logger: 로거 이름 (보통 클래스 FQCN)
-  - sessionId / protocol / remote: MDC 키. 코드에서 MDC.put("sessionId", ...) 등으로 설정하며,
-    값이 없으면 대시(-) 한 개로 출력된다.
-  - msg: 로그 메시지
+  한 줄 형식: 시각 레벨 프로토콜 세션ID 원격주소 메시지
+  - 시각: HH:mm:ss.SSS (날짜는 생략)
+  - 레벨: 색은 logback 기본값 (INFO 파랑, WARN 빨강, ERROR 굵은 빨강)
+  - 프로토콜 / 세션ID / 원격주소: MDC 키 protocol, sessionId, remote. 코드에서 MDC.put(...)으로 설정하며,
+    값이 없으면 대시(-) 한 개로 출력된다. 원격주소는 앞의 '/'를 떼고 21칸으로 맞춘다.
+  - 메시지 색: "C: "로 시작하면 청록(클라이언트 요청), "S: "로 시작하면 초록(서버 응답), 그 외는 기본색.
+    메시지 전체를 청록으로 감싼 뒤 "S: "로 시작하면 색 코드를 초록으로, "C: "/"S: "가 아니면 기본색으로 바꾼다.
+    클라이언트가 보낸 ESC 문자는 거르지 않는다. 메시지 본문에 "[36m" 문자열이 있으면 그 부분도 색 코드로 바뀐다.
 
   루트 레벨은 환경변수 LOG_LEVEL 로 지정하며, 없으면 INFO 를 사용한다.
 -->
 <configuration>
     <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
-            <pattern>ts=%d{ISO8601} level=%level logger=%logger sessionId=%X{sessionId:--} protocol=%X{protocol:--} remote=%X{remote:--} msg="%msg"%n</pattern>
+            <charset>UTF-8</charset>
+            <pattern>%d{HH:mm:ss.SSS} %highlight(%-5level) %-4X{protocol:--} %-8X{sessionId:--} %-21replace(%X{remote:--}){'^/', ''}  %replace(%replace(%cyan(%msg)){'\[36m(S: )', '[32m$1'}){'\[36m(?!C: |S: )', '[0;39m'}%n</pattern>
         </encoder>
     </appender>
 
