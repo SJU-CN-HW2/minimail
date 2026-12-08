@@ -1,13 +1,31 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-08T12:20:54Z",
-    "currentVersion": "0.10.2",
+    "lastUpdated": "2026-12-08T12:28:32Z",
+    "currentVersion": "0.10.3",
     "projectTypes": [
       "basic"
     ],
-    "totalReleases": 17
+    "totalReleases": 18
   },
   "releases": [
+    {
+      "version": "0.10.3",
+      "project_types": [
+        "basic"
+      ],
+      "date": "2026-12-08",
+      "pr_number": null,
+      "raw_summary": "### 📝 문서\n- Java 소스에 팀 정보와 파일별 담당자(@author) 표기",
+      "parsed_changes": {
+        "docs": {
+          "title": "📝 문서",
+          "items": [
+            "Java 소스에 팀 정보와 파일별 담당자(@author) 표기"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "0.10.2",
       "project_types": [
